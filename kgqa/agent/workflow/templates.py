@@ -14,6 +14,10 @@ from sklearn.pipeline import FeatureUnion
 from sklearn.utils.validation import check_is_fitted
 
 from kgqa.agent.workflow.models import RouteDecision
+from kgqa.agent.workflow.sparql_free_predictor import (
+    SparqlFreeAttributePredictor,
+    extract_operator_without_sparql,
+)
 from kgqa.retrieve.cwq_comparison import ComparisonParseError, extract_comparison_spec
 from kgqa.retrieve.cwq_comparison_condition import extract_threshold
 
@@ -124,42 +128,37 @@ class TemplateLibrary:
         return self
 
     def _fit_attributes(self, records: list[dict]) -> None:
-        comparison, operators, numeric = defaultdict(list), defaultdict(list), []
-        for record in records:
-            kind, question, sparql = record["compositionality_type"], record["question"], record["sparql"]
-            if kind == "conjunction":
-                chain = numeric_chain(sparql)
-                if chain:
-                    numeric.append((question, chain))
-            if kind not in ("comparative", "superlative"):
-                continue
-            try:
-                spec = extract_comparison_spec(kind, sparql)
-            except ComparisonParseError:
-                continue
-            comparison[kind].append((question, spec.attribute_chain))
-            operators[kind].append((question, spec.operator))
-        self.numeric_index = ChainIndex(numeric, 0.12)
-        self.comparison_indices = {kind: ChainIndex(values) for kind, values in comparison.items()}
-        self.operators = {kind: TextClassifier(values) for kind, values in operators.items()}
+        """初始化无需 SPARQL 的属性链预测器与算子抽取器。"""
+        self.attribute_predictor = SparqlFreeAttributePredictor()
+        # 兼容旧接口引用
+        self.numeric_index = self.attribute_predictor
+        self.comparison_indices = {
+            "comparative": self.attribute_predictor,
+            "superlative": self.attribute_predictor,
+        }
 
     def classify(self, question: str) -> RouteDecision:
         kind, confidence = self.router.predict(question)
         return RouteDecision(kind, confidence)
 
     def numeric_chains(self, question: str, top_k: int = 5) -> list[tuple]:
-        return [chain for chain, _ in self.numeric_index.rank(question, top_k)]
+        return [chain for chain, _ in self.attribute_predictor.predict(question, top_k)]
 
     def comparison_plan(self, question: str, kind: str) -> dict:
-        ranked = self.comparison_indices[kind].rank(question, 2)
+        ranked = self.attribute_predictor.predict(question, top_k=2)
         if not ranked:
             return {}
-        operator, confidence = self.operators[kind].predict(question)
+        operator, confidence = extract_operator_without_sparql(question, kind)
         margin = ranked[0][1] - ranked[1][1] if len(ranked) > 1 else ranked[0][1]
         candidate_chains = [list(item[0]) for item in ranked[:2]]
-        return {"chain": list(ranked[0][0]), "candidate_chains": candidate_chains,
-                "margin": margin, "operator": operator,
-                "confidence": confidence, "threshold": extract_threshold(question)}
+        return {
+            "chain": list(ranked[0][0]),
+            "candidate_chains": candidate_chains,
+            "margin": margin,
+            "operator": operator,
+            "confidence": confidence,
+            "threshold": extract_threshold(question),
+        }
 
     def extract_patterns(self, question: str, k_neighbors: int = 32, p_limit: int = 10) -> list[dict]:
         scores = (self.vectorizer.transform([question]) @ self.matrix.T).toarray()[0]
