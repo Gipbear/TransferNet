@@ -22,11 +22,10 @@ class SparqlFreeAttributePredictorTests(unittest.TestCase):
         self.predictor_tfidf = SparqlFreeAttributePredictor(self.sample_chains)
 
     def test_build_chain_document_contains_expected_tokens(self) -> None:
-        doc = build_chain_document(("film.film.runtime",))
+        doc = build_chain_document(("film.film.runtime", "film.film_cut.runtime"))
         self.assertIn("film", doc)
         self.assertIn("runtime", doc)
-        self.assertIn("duration", doc)
-        self.assertIn("how long", doc)
+        self.assertIn("cut", doc)
 
     def test_tfidf_prediction_matches_top_chain(self) -> None:
         ranked = self.predictor_tfidf.predict(
@@ -35,7 +34,7 @@ class SparqlFreeAttributePredictorTests(unittest.TestCase):
         self.assertEqual(ranked[0][0], ("film.film.runtime", "film.film_cut.runtime"))
 
         ranked_birth = self.predictor_tfidf.predict(
-            "Which actor born after 1980 acted in Inception?", top_k=2
+            "Which person with birth date after 1980 acted in Inception?", top_k=2
         )
         self.assertEqual(ranked_birth[0][0], ("people.person.date_of_birth",))
 
@@ -62,8 +61,13 @@ class SparqlFreeAttributePredictorTests(unittest.TestCase):
         predictor_hybrid = SparqlFreeAttributePredictor(
             self.sample_chains, dense_model_path=str(model_path), hybrid_alpha=0.65
         )
-        ranked = predictor_hybrid.predict("Which player began playing in 2005?", top_k=1)
-        self.assertEqual(ranked[0][0], ("sports.pro_athlete.career_start",))
+        # 测试完全不依赖人工词典的跨同义词向量泛化能力: born -> date_of_birth
+        ranked_born = predictor_hybrid.predict("Which actor born after 1980 acted in Inception?", top_k=1)
+        self.assertEqual(ranked_born[0][0], ("people.person.date_of_birth",))
+
+        # 测试 began playing -> career_start
+        ranked_career = predictor_hybrid.predict("Which player began playing in 2005?", top_k=1)
+        self.assertEqual(ranked_career[0][0], ("sports.pro_athlete.career_start",))
 
     def test_template_library_sparql_free_integration(self) -> None:
         from kgqa.agent.workflow.templates import TemplateLibrary

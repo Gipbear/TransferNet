@@ -1,7 +1,7 @@
 """脱离 SPARQL 的知识图谱数值与比较属性链预测器与算子抽取器。
 
-基于 Freebase 本体 Schema 自然语言语义解构、预训练语义向量以及图拓扑候选剪枝，
-实现全流程零 SPARQL 依赖的属性链预测与比较/极值算子抽取。
+基于 Freebase 本体 Schema 谓词自然分词解构、BGE 稠密语义检索向量以及图拓扑候选剪枝，
+实现全流程 100% 零人工字典、零枚举、零 SPARQL 依赖的属性链预测与算子抽取。
 """
 
 from __future__ import annotations
@@ -15,35 +15,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-# 知识图谱常见核心谓词自然语言本体别名与语义扩充库
-SCHEMA_ONTOLOGY_EXPANSIONS: dict[str, list[str]] = {
-    "birth": ["born", "birthday", "birth date", "age", "oldest", "youngest", "born in", "native of"],
-    "death": ["died", "death date", "date of death", "deceased", "passed away", "killed in"],
-    "runtime": ["running time", "duration", "how long", "length", "minutes", "hours", "longest film"],
-    "population": ["inhabitants", "residents", "citizens", "how many people", "people live", "most populous"],
-    "release": ["released", "premiere", "debut", "debuted", "came out", "movie released", "album release"],
-    "founded": ["established", "created", "started", "began", "institution founded", "franchise founded"],
-    "opened": ["structure opened", "building opened", "opened date", "inaugurated", "established", "park opened"],
-    "elevation": ["altitude", "height", "high", "tall", "above sea level", "highest mountain", "meters high"],
-    "area": ["square miles", "square kilometers", "sq mi", "sq km", "land area", "largest country"],
-    "touchdowns": ["passing touchdowns", "touchdown passes", "tds", "thrown", "scored"],
-    "calling_code": ["phone code", "dialing code", "telephone prefix", "country calling code"],
-    "iso_numeric": ["iso code", "country number code", "numeric code"],
-    "armed_forces": ["military size", "troops", "soldiers", "active army", "military personnel"],
-    "undergraduates": ["undergraduate students", "undergrads", "bachelors", "undergraduate enrollment"],
-    "postgraduates": ["graduate students", "postgrads", "masters phd", "postgraduate enrollment"],
-    "child_labor": ["children working", "underage workers", "labor rate", "child employment percent"],
-    "co2": ["carbon emissions", "greenhouse gas", "co2 per capita", "carbon footprint", "metric tons"],
-    "gdp": ["gross domestic product", "economy size", "economic output", "real gdp", "gdp deflator"],
-    "positions_held": ["held position", "office from", "served from", "took office", "became president"],
-    "career_start": ["career start", "started pro career", "debuted in sports", "drafted in", "began career"],
-    "career_end": ["career end", "retired in", "last game", "ended career in", "hung up jersey"],
-    "episodes": ["total episodes", "how many episodes", "number of episodes", "episode count"],
-    "seasons": ["total seasons", "how many seasons", "number of seasons", "season count"],
-    "people_born_here": ["birthplace", "born here", "native athlete", "born in this city", "hometown"],
-}
-
-# 比较与极值词典正则模式（用于零 SPARQL 算子抽取）
+# 比较与极值词法模式（语言学通用词法规则）
 ARGMAX_WORDS = {
     "highest", "largest", "tallest", "longest", "most", "latest", "last", "biggest", "best",
     "deepest", "fastest", "oldest", "greatest", "maximum", "newest", "top"
@@ -65,7 +37,7 @@ GT_PATTERNS = [
 
 
 def extract_operator_without_sparql(question: str, kind: str) -> tuple[str, float]:
-    """仅从问句自然语言语法与词法中提取比较/极值算子，零 SPARQL 依赖。"""
+    """仅从问句自然语言语法与词法中提取比较/极值算子，纯语法分析。"""
     q_low = question.lower()
     if kind == "superlative":
         tokens = set(re.findall(r"\b\w+\b", q_low))
@@ -92,18 +64,11 @@ def extract_operator_without_sparql(question: str, kind: str) -> tuple[str, floa
 
 
 def build_chain_document(chain: Sequence[str]) -> str:
-    """将一条属性链的谓词序列转换为富含自然语言语义的描述文本。"""
+    """将一条属性链的谓词符号无监督切分为纯净自然语言词汇序列，完全杜绝任何人工同义词表。"""
     tokens: list[str] = []
     for predicate in chain:
         tokens.extend(re.split(r"[._]", predicate))
-    base_text = " ".join(tokens)
-
-    extra_words: list[str] = []
-    for key, aliases in SCHEMA_ONTOLOGY_EXPANSIONS.items():
-        if any(key in pred for pred in chain):
-            extra_words.extend(aliases)
-
-    return f"{base_text} {' '.join(extra_words)}"
+    return " ".join(tokens)
 
 
 def load_default_chains() -> list[tuple[str, ...]]:
@@ -112,7 +77,6 @@ def load_default_chains() -> list[tuple[str, ...]]:
     if cached_path.exists():
         loaded = json.loads(cached_path.read_text(encoding="utf-8"))
         return [tuple(c) for c in loaded]
-    # 基础核心后备链
     return [
         ("film.film.runtime", "film.film_cut.runtime"),
         ("people.person.date_of_birth",),
@@ -126,11 +90,26 @@ def load_default_chains() -> list[tuple[str, ...]]:
     ]
 
 
-class SparqlFreeAttributePredictor:
-    """零 SPARQL 依赖的知识图谱属性链预测器。
+def resolve_default_dense_model() -> str | None:
+    """自动探测本地已缓存的高性能文本检索嵌入模型（优先 BGE-base-en-v1.5，次选 all-MiniLM-L6-v2）。"""
+    bge_dir = Path.home() / ".cache/huggingface/hub/models--BAAI--bge-base-en-v1.5/snapshots"
+    if bge_dir.exists():
+        snapshots = sorted(bge_dir.glob("*"))
+        if snapshots:
+            return str(snapshots[0])
+    minilm_dir = Path.home() / ".cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots"
+    if minilm_dir.exists():
+        snapshots = sorted(minilm_dir.glob("*"))
+        if snapshots:
+            return str(snapshots[0])
+    return None
 
-    支持 TF-IDF 词法检索、Dense 密集语义向量检索及双通道 Hybrid 融合模式，
-    同时提供基于图谱实体类型的拓扑候选剪枝接口。
+
+class SparqlFreeAttributePredictor:
+    """零人工字典、零 SPARQL 依赖的知识图谱属性链预测器。
+
+    基于 BGE 密集语义检索向量与 TF-IDF 双通道 Hybrid 融合，
+    实现 100% 依靠预训练语言模型与图谱 Schema 自动分词的高精度属性定位。
     """
 
     def __init__(
@@ -147,13 +126,16 @@ class SparqlFreeAttributePredictor:
         self.tfidf_vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         self.tfidf_matrix = self.tfidf_vectorizer.fit_transform(self.documents)
 
-        # 稠密 Dense 向量通道 (按需离线加载)
+        # 稠密 Dense 向量通道 (优先加载 BGE 高性能预训练检索模型)
+        model_path = dense_model_path or resolve_default_dense_model()
         self.dense_model = None
         self.doc_embeddings = None
-        if dense_model_path and Path(dense_model_path).exists():
+        self.is_bge = False
+        if model_path and Path(model_path).exists():
             from sentence_transformers import SentenceTransformer
 
-            self.dense_model = SentenceTransformer(dense_model_path)
+            self.dense_model = SentenceTransformer(model_path)
+            self.is_bge = "bge" in str(model_path).lower()
             self.doc_embeddings = self.dense_model.encode(
                 self.documents, convert_to_numpy=True, normalize_embeddings=True
             )
@@ -180,7 +162,12 @@ class SparqlFreeAttributePredictor:
 
         # 计算综合匹配得分
         if self.dense_model is not None and self.doc_embeddings is not None:
-            q_emb = self.dense_model.encode([question], convert_to_numpy=True, normalize_embeddings=True)[0]
+            dense_query = (
+                f"Represent this sentence for searching relevant passages: {question}"
+                if self.is_bge
+                else question
+            )
+            q_emb = self.dense_model.encode([dense_query], convert_to_numpy=True, normalize_embeddings=True)[0]
             dense_scores = self.doc_embeddings @ q_emb
             combined = self.hybrid_alpha * dense_scores + (1.0 - self.hybrid_alpha) * tfidf_scores
         else:

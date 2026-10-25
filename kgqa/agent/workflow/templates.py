@@ -179,8 +179,16 @@ class TemplateLibrary:
         return result
 
     def save(self, path: str | Path) -> None:
-        joblib.dump(self, path, compress=3)
+        clean_obj = self.__class__.__new__(self.__class__)
+        state = {
+            k: v for k, v in self.__dict__.items()
+            if k not in ("attribute_predictor", "numeric_index", "comparison_indices")
+        }
+        clean_obj.__dict__.update(state)
+        joblib.dump(clean_obj, path, compress=3)
 
     @classmethod
     def load(cls, path: str | Path) -> "TemplateLibrary":
-        return joblib.load(path)
+        instance = joblib.load(path)
+        instance._fit_attributes([])
+        return instance
