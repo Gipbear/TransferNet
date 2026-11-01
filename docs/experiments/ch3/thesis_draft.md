@@ -172,49 +172,43 @@ $$
 
 本章完整流程如算法3-1所示。
 
-**算法3-1 基于模型推理得分引导的多样化路径检索算法**
-
-```text
-输入：问题子图 Gq，主题实体集合 V0；
-      逐跳关系权重 {w(h)}、逐跳实体激活得分 {z(h)}、最终实体置信得分 ŷ；
-      最大推理跳数 H，得分阈值 τ，中间候选上限 Bc；
-      最终路径预算 K，平滑项 ε，最终实体置信得分融合权重 η，关系冗余系数 β。
-输出：有序显式路径集合 S。
-
-1:  for h = 1, 2, ..., H do
-2:      根据式（3-1）构造激活关系集合 AR(h) 和激活实体集合 AV(h)
-3:      根据式（3-2）计算归一化关系得分和实体得分
-4:  end for
-5:  C ← ∅
-6:  for L = 1, 2, ..., H do
-7:      B ← {([e0], ∅, 0) | e0 ∈ V0}
-8:      for h = 1, 2, ..., L do
-9:          Bnext ← ∅
-10:         for each 路径前缀 p ∈ B do
-11:             for each 出边 (tail(p), r, e) ∈ Eq do
-12:                 if r ∈ AR(h) and e ∈ AV(h) then
-13:                     按式（3-3）计算联合转移得分并扩展路径 p
-14:                     将扩展路径及其累计得分加入 Bnext
-15:                 end if
-16:             end for
-17:         end for
-18:         B ← Bnext 中累计得分最高的前 Bc 条路径
-19:         if B = ∅ then break
-20:     end for
-21:     if B ≠ ∅ then
-22:         按式（3-5）计算 B 中完整路径的相关性得分，并加入 C
-23:     end if
-24: end for
-25: 对 C 按 R(p) 降序排列；S ← 空有序集合，并令所有候选的 d(p, S) ← 0
-26: while |S| < K and C \ S ≠ ∅ do
-27:     按式（3-10）从 C \ S 中选择得分最高的路径 p*
-28:     将 p* 追加至 S
-29:     for each p ∈ C \ S do
-30:         d(p, S) ← max{d(p, S), Sim_rel(p, p*)}
-31:     end for
-32: end while
-33: return S
-```
+| **算法3-1　基于模型推理得分引导的多样化路径检索算法** |
+| :--- |
+| **输入**：问题子图 $\mathcal{G}_q = (\mathcal{V}_q, \mathcal{E}_q)$，主题实体集合 $\mathcal{V}_0$；<br>&emsp;&emsp;&emsp;逐跳关系权重 $\{\mathbf{w}^{(h)}\}_{h=1}^H$、逐跳实体激活得分 $\{\mathbf{z}^{(h)}\}_{h=1}^H$、最终实体置信得分 $\hat{\mathbf{y}}$；<br>&emsp;&emsp;&emsp;最大推理跳数 $H$，得分阈值 $\tau$，中间候选上限 $B_c$；<br>&emsp;&emsp;&emsp;最终路径预算 $K$，平滑项 $\varepsilon$，最终实体置信得分融合权重 $\eta$，关系冗余系数 $\beta$。 |
+| **输出**：有序显式路径集合 $\mathcal{S}$。 |
+| 1: **for** $h = 1, 2, \dots, H$ **do** |
+| 2: &emsp;&emsp;根据式（3-1）构造激活关系集合 $\mathcal{A}_R^{(h)}$ 和激活实体集合 $\mathcal{A}_V^{(h)}$ |
+| 3: &emsp;&emsp;根据式（3-2）计算归一化关系得分 $\widetilde{\mathbf{w}}^{(h)}$ 和实体激活得分 $\widetilde{\mathbf{z}}^{(h)}$ |
+| 4: **end for** |
+| 5: $\mathcal{C} \leftarrow \varnothing$ |
+| 6: **for** $L = 1, 2, \dots, H$ **do** |
+| 7: &emsp;&emsp;$\mathcal{B} \leftarrow \{([e_0], \varnothing, 0) \mid e_0 \in \mathcal{V}_0\}$ |
+| 8: &emsp;&emsp;**for** $h = 1, 2, \dots, L$ **do** |
+| 9: &emsp;&emsp;&emsp;&emsp;$\mathcal{B}_{\mathrm{next}} \leftarrow \varnothing$ |
+| 10: &emsp;&emsp;&emsp;**for each** 路径前缀 $p \in \mathcal{B}$ **do** |
+| 11: &emsp;&emsp;&emsp;&emsp;&emsp;**for each** 出边 $(\operatorname{tail}(p), r, e) \in \mathcal{E}_q$ **do** |
+| 12: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;**if** $r \in \mathcal{A}_R^{(h)}$ 且 $e \in \mathcal{A}_V^{(h)}$ **then** |
+| 13: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;按式（3-3）计算联合转移得分 $\ell_h(\operatorname{tail}(p), r, e)$ 并扩展路径 $p$ |
+| 14: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;将扩展路径及其累计得分加入 $\mathcal{B}_{\mathrm{next}}$ |
+| 15: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;**end if** |
+| 16: &emsp;&emsp;&emsp;&emsp;&emsp;**end for** |
+| 17: &emsp;&emsp;&emsp;&emsp;**end for** |
+| 18: &emsp;&emsp;&emsp;&emsp;$\mathcal{B} \leftarrow \mathcal{B}_{\mathrm{next}}$ 中累计得分最高的前 $B_c$ 条路径 |
+| 19: &emsp;&emsp;&emsp;&emsp;**if** $\mathcal{B} = \varnothing$ **then break** |
+| 20: &emsp;&emsp;**end for** |
+| 21: &emsp;&emsp;**if** $\mathcal{B} \neq \varnothing$ **then** |
+| 22: &emsp;&emsp;&emsp;&emsp;按式（3-5）计算 $\mathcal{B}$ 中完整路径得分 $R(p)$，并加入候选池 $\mathcal{C}$ |
+| 23: &emsp;&emsp;**end if** |
+| 24: **end for** |
+| 25: 对 $\mathcal{C}$ 按 $R(p)$ 降序排列；$\mathcal{S} \leftarrow \varnothing$，令所有候选路径的 $d(p, \mathcal{S}) \leftarrow 0$ |
+| 26: **while** $\lvert \mathcal{S} \rvert < K$ 且 $\mathcal{C} \setminus \mathcal{S} \neq \varnothing$ **do** |
+| 27: &emsp;&emsp;按式（3-10）选择最优路径 $p^* \leftarrow \arg\max_{p \in \mathcal{C} \setminus \mathcal{S}} J_{\mathrm{adapt}}(p \mid \mathcal{S})$ |
+| 28: &emsp;&emsp;$\mathcal{S} \leftarrow \mathcal{S} \cup \{p^*\}$ |
+| 29: &emsp;&emsp;**for each** $p \in \mathcal{C} \setminus \mathcal{S}$ **do** |
+| 30: &emsp;&emsp;&emsp;&emsp;$d(p, \mathcal{S}) \leftarrow \max\{d(p, \mathcal{S}), \operatorname{Sim}_{\mathrm{rel}}(p, p^*)\}$ |
+| 31: &emsp;&emsp;**end for** |
+| 32: **end while** |
+| 33: **return** $\mathcal{S}$ |
 
 设 $N_s=|\mathcal{R}_q|+|\mathcal{V}_q|$ 为每个推理步骤的得分项总数，$D$ 为束内路径尾实体的出度上限，$M=|\mathcal{C}|\leq HB_c$ 为候选路径池大小。得分筛选与归一化的代价为 $\mathcal{O}(HN_s)$；束搜索每步最多扩展 $B_cD$ 条部分路径并排序截断，对 $L=1,2,\ldots,H$ 分别执行，总代价为 $\mathcal{O}(H^2B_cD\log(B_cD))$；关系冗余抑制包含一次候选排序和至多 $K$ 轮增量选择，代价为 $\mathcal{O}(M\log M+KMH)$。因此，路径检索阶段的总体时间复杂度为
 
