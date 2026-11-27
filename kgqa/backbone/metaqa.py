@@ -11,8 +11,7 @@ from utils.misc import idx_to_one_hot
 from utils.path_utils import filter_tensor
 from MetaQA_KB.data import DataLoader
 from MetaQA_KB.model import TransferNet
-from kgqa.backbone.base import ScoreProducer
-from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle
+from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle, ScoreProducer
 
 
 class MetaQAScoreProducer(ScoreProducer):

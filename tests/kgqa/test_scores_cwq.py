@@ -27,10 +27,10 @@ def _write_fake_cache(path):
 
 class TestCWQScoreLoader(unittest.TestCase):
     def test_load_restores_triples_and_meta(self):
-        from kgqa.retrieve.cache.cwq import CWQScoreLoader
+        from kgqa.retrieve.datasets.cwq import CWQAdapter
         path = os.path.join(tempfile.mkdtemp(), "fake_cwq.pt")
         _write_fake_cache(path)
-        bundle = CWQScoreLoader().load(path)
+        bundle = CWQAdapter().load_scores(path)
         self.assertEqual(bundle.meta.dataset, "CWQ")
         self.assertEqual(len(bundle.samples), 1)
         s = bundle.samples[0]

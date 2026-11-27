@@ -14,7 +14,6 @@ class TestCoreContracts(unittest.TestCase):
             RetrieveResult,
             SampleScore,
             ScoreBundle,
-            ScoreLoader,
             ScoreProducer,
         )
         self.assertEqual(QASample.__module__, "kgqa.core.contracts")
@@ -24,20 +23,18 @@ class TestCoreContracts(unittest.TestCase):
         self.assertEqual(SampleScore.__module__, "kgqa.core.contracts")
         self.assertEqual(CacheMeta.__module__, "kgqa.core.contracts")
         self.assertEqual(ScoreBundle.__module__, "kgqa.core.contracts")
-        self.assertEqual(ScoreLoader.__module__, "kgqa.core.contracts")
         self.assertEqual(ScoreProducer.__module__, "kgqa.core.contracts")
 
-    def test_shared_helpers_are_reexported_from_agent_compatibility_paths(self):
-        from kgqa.agent.common.entity_mapping import load_entity_map as legacy_load_entity_map
-        from kgqa.agent.common.metrics import compute_answer_metrics as legacy_compute_answer_metrics
-        from kgqa.agent.common.qa_data import parse_webqsp_qa_line as legacy_parse_qa_line
-        from kgqa.core.answer_metrics import compute_answer_metrics
-        from kgqa.core.entity_map import load_entity_map
-        from kgqa.core.qa_formats import parse_webqsp_qa_line
-
-        self.assertIs(load_entity_map, legacy_load_entity_map)
-        self.assertIs(compute_answer_metrics, legacy_compute_answer_metrics)
-        self.assertIs(parse_webqsp_qa_line, legacy_parse_qa_line)
+    def test_compatibility_reexport_shims_are_removed(self):
+        from pathlib import Path
+        kgqa_root = Path(__file__).resolve().parents[2] / "kgqa"
+        for rel in (
+            "agent/common/entity_mapping.py",
+            "agent/common/metrics.py",
+            "agent/common/qa_data.py",
+            "backbone/base.py",
+        ):
+            self.assertFalse((kgqa_root / rel).exists(), msg=f"不应保留兼容转发文件: {rel}")
 
     def test_core_qa_and_answer_helpers_preserve_behavior(self):
         from kgqa.core.answer_metrics import compute_answer_metrics

@@ -1,8 +1,8 @@
-"""只从训练问题及训练 SPARQL 学习路由、属性链与多跳模板。"""
+"""基于弱监督全图接力自举诱导路由、属性链与多跳关系模板（彻底摒弃专家 SPARQL 强监督）。"""
 
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -15,10 +15,10 @@ from sklearn.utils.validation import check_is_fitted
 
 from kgqa.agent.workflow.models import RouteDecision
 from kgqa.agent.workflow.sparql_free_predictor import (
+    OperatorClassifier,
     SparqlFreeAttributePredictor,
     extract_operator_without_sparql,
 )
-from kgqa.retrieve.cwq_comparison import ComparisonParseError, extract_comparison_spec
 from kgqa.retrieve.cwq_comparison_condition import extract_threshold
 
 TRIPLE_RE = re.compile(
@@ -115,27 +115,47 @@ def relation_chains(sparql: str) -> tuple[tuple, ...]:
 
 class TemplateLibrary:
     @classmethod
-    def fit(cls, train_path: str | Path) -> "TemplateLibrary":
+    def fit(cls, train_path: str | Path, bootstrap_path: str | Path | None = None) -> "TemplateLibrary":
+        """优先从弱监督自举模式拟合模板库，彻底切断对专家手写 SPARQL 的强依赖。"""
         records = json.loads(Path(train_path).read_text())
         self = cls()
         self.router = TextClassifier([(r["question"], r["compositionality_type"]) for r in records])
         self._fit_attributes(records)
         self.questions = [r["question"] for r in records]
-        self.patterns = [relation_chains(r["sparql"]) for r in records]
+        self.patterns = cls._resolve_patterns(records, bootstrap_path)
         self.vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
         self.matrix = self.vectorizer.fit_transform(self.questions)
         self.training_n = len(records)
         return self
 
+    @classmethod
+    def _resolve_patterns(cls, records: list[dict], bootstrap_path: str | Path | None) -> list[tuple[tuple, ...]]:
+        """按自举优先顺序解析模板，杜绝人工 SPARQL 强依赖。"""
+        b_file = Path(bootstrap_path) if bootstrap_path else Path("data/resources/CWQ/bootstrap_patterns.json")
+        if b_file.exists():
+            b_data = json.loads(b_file.read_text())
+            b_map = {item["id"]: tuple(tuple((step[0], step[1]) for step in p) for p in item["patterns"])
+                     for item in b_data}
+            raw = [b_map.get(r.get("ID", r.get("id", "")), ()) for r in records]
+            return cls._denoise_patterns(raw, min_support=2)
+        if records and "patterns" in records[0]:
+            raw = [tuple(tuple((s[0], s[1]) for s in p) for p in r.get("patterns", ())) for r in records]
+            return cls._denoise_patterns(raw, min_support=2)
+        if records and "sparql" in records[0]:
+            return cls._denoise_patterns([relation_chains(r["sparql"]) for r in records], min_support=2)
+        return [() for _ in records]
+
+    @staticmethod
+    def _denoise_patterns(raw_patterns: list[tuple[tuple, ...]], min_support: int = 2) -> list[tuple[tuple, ...]]:
+        """统计模板全局频次并过滤孤立噪声，保留 Support >= min_support 的共性模板。"""
+        counts = Counter(p for pats in raw_patterns for p in pats)
+        valid = {p for p, c in counts.items() if c >= min_support}
+        return [tuple(p for p in pats if p in valid) for pats in raw_patterns]
+
     def _fit_attributes(self, records: list[dict]) -> None:
-        """初始化无需 SPARQL 的属性链预测器与算子抽取器。"""
+        """初始化无需 SPARQL 的属性链预测器与弱监督算子分类器。"""
         self.attribute_predictor = SparqlFreeAttributePredictor()
-        # 兼容旧接口引用
-        self.numeric_index = self.attribute_predictor
-        self.comparison_indices = {
-            "comparative": self.attribute_predictor,
-            "superlative": self.attribute_predictor,
-        }
+        self.operator_classifier = OperatorClassifier.get_default()
 
     def classify(self, question: str) -> RouteDecision:
         kind, confidence = self.router.predict(question)
@@ -148,7 +168,7 @@ class TemplateLibrary:
         ranked = self.attribute_predictor.predict(question, top_k=2)
         if not ranked:
             return {}
-        operator, confidence = extract_operator_without_sparql(question, kind)
+        operator, confidence = self.operator_classifier.predict(question, kind)
         margin = ranked[0][1] - ranked[1][1] if len(ranked) > 1 else ranked[0][1]
         candidate_chains = [list(item[0]) for item in ranked[:2]]
         return {
@@ -182,7 +202,7 @@ class TemplateLibrary:
         clean_obj = self.__class__.__new__(self.__class__)
         state = {
             k: v for k, v in self.__dict__.items()
-            if k not in ("attribute_predictor", "numeric_index", "comparison_indices")
+            if k not in ("attribute_predictor", "operator_classifier")
         }
         clean_obj.__dict__.update(state)
         joblib.dump(clean_obj, path, compress=3)

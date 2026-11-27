@@ -3,10 +3,9 @@ from __future__ import annotations
 
 from kgqa.core.entity_map import load_entity_map
 from kgqa.core.qa_formats import parse_webqsp_qa_line
-from kgqa.core.contracts import MetricSpec, QASample, ScoreLoader
+from kgqa.core.contracts import MetricSpec, QASample
 from kgqa.retrieve.datasets.base import DatasetAdapter
 from kgqa.retrieve.graph.global_kg import GlobalKG
-from kgqa.retrieve.cache.webqsp import WebQSPScoreLoader
 
 DEFAULT_ENTITY_MAP = "data/resources/WebQSP/fbwq_full/mid2name.txt"
 
@@ -14,6 +13,7 @@ DEFAULT_ENTITY_MAP = "data/resources/WebQSP/fbwq_full/mid2name.txt"
 class WebQSPAdapter(DatasetAdapter):
     name = "webqsp"
     max_hop = 2
+    default_cache_dataset = "WebQSP"
 
     def __init__(self, input_dir: str = "data/input/WebQSP", entity_map_path: str | None = None):
         self.input_dir = input_dir
@@ -51,9 +51,6 @@ class WebQSPAdapter(DatasetAdapter):
         if self._kg is None:
             self._kg = GlobalKG.from_input_dir(self.input_dir)
         return self._kg
-
-    def score_loader(self) -> ScoreLoader:
-        return WebQSPScoreLoader()
 
     def metric_spec(self) -> MetricSpec:
         return MetricSpec(gold_key="mid", group_by=None, answer_metrics=True, path_metrics=True)

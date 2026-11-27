@@ -1,10 +1,27 @@
-"""根据训练预测的属性链与比较方向执行符号重排，集成路径排噪与初答优先对齐。"""
+"""按预测属性链执行比较：比较题标注属性值后交由模型推理，极值题保持符号求解。"""
 
 from kgqa.agent.workflow.config import WorkflowConfig
 from kgqa.agent.workflow.evidence import EvidenceFormatter
 from kgqa.agent.workflow.interfaces import KnowledgeSource, WorkflowTool
 from kgqa.agent.workflow.models import AnswerResult, RuntimeQuestion, ToolOutcome
 from kgqa.agent.workflow.templates import TemplateLibrary
+
+
+def parse_comparable_values(
+    rows: tuple[dict, ...], names: dict[str, str], chain: list[str] | tuple[str, ...], question: str
+) -> list[tuple]:
+    """解析属性查询行，过滤大学问题中的中学实体并返回可比较四元组。"""
+    values = []
+    q_lower = question.lower()
+    for row in rows:
+        parsed = EvidenceFormatter.comparable(row.get("value", ""), chain)
+        mid = row.get("mid", "")
+        if parsed and mid in names:
+            name = names[mid]
+            if ("college" in q_lower or "university" in q_lower) and "high school" in name.lower():
+                continue
+            values.append((name, parsed[0], parsed[1], row))
+    return values
 
 
 class PathFilter:
@@ -103,15 +120,42 @@ class NumericReranker(WorkflowTool):
         plan = self.library.comparison_plan(question.question, route.kind)
         if not plan:
             return ToolOutcome(False, "no_plan")
-        if plan.get("confidence", 1.0) < self.config.operator_confidence:
-            return ToolOutcome(False, "low_operator_confidence")
         chains = plan.get("candidate_chains") or ([plan["chain"]] if "chain" in plan else [])
         if not chains:
             return ToolOutcome(False, "no_chains")
+        names = EvidenceFormatter.candidate_names(question)
+        if route.kind == "comparative" and self.config.comparative_enrichment:
+            chains = self._align_chains(question.question, chains)
+            return self._enrich(question, plan, chains, names)
+        return self._symbolic(question, initial, plan, chains, names)
+
+    def _enrich(self, question: RuntimeQuestion, plan: dict,
+                chains: list[list[str]], names: dict[str, str]) -> ToolOutcome:
+        for chain in chains:
+            result = self.kg.attributes(list(names), chain)
+            if result.status != "ok":
+                continue
+            if not parse_comparable_values(result.rows, names, chain, question.question):
+                continue
+            values = {row["mid"]: row["value"] for row in result.rows
+                      if row.get("mid") in names and row.get("value") not in (None, "")}
+            paths = EvidenceFormatter.annotate_values(question.paths, values, names, tuple(chain))
+            if paths == question.paths:
+                return ToolOutcome(False, "no_annotated_paths")
+            evidence = tuple({"mid": mid, "name": names[mid], "chain": list(chain), "value": value,
+                              "query_hash": result.query_hash} for mid, value in sorted(values.items()))
+            return ToolOutcome(True, "comparative_enrichment", paths=paths, evidence=evidence,
+                               stats={"plan": plan, "chain": chain, "query_ms": result.elapsed_ms,
+                                      "cache_hit": result.cache_hit})
+        return ToolOutcome(False, "no_attribute_values")
+
+    def _symbolic(self, question: RuntimeQuestion, initial: AnswerResult,
+                  plan: dict, chains: list[list[str]], names: dict[str, str]) -> ToolOutcome:
+        if plan.get("confidence", 1.0) < self.config.operator_confidence:
+            return ToolOutcome(False, "low_operator_confidence")
         if len(chains) == 1 and plan.get("margin", 0.0) < self.config.chain_margin:
             return ToolOutcome(False, "low_attribute_margin")
         chains = self._align_chains(question.question, chains)
-        names = EvidenceFormatter.candidate_names(question)
         for chain in chains:
             outcome = self._try_chain(question, initial, plan, chain, names)
             if outcome.applied:
@@ -143,7 +187,7 @@ class NumericReranker(WorkflowTool):
         result = self.kg.attributes(list(names), chain)
         if result.status != "ok":
             return ToolOutcome(False, "attribute_" + result.status)
-        values = self._parse_values(result.rows, names, chain, question.question)
+        values = parse_comparable_values(result.rows, names, chain, question.question)
         if not values or len({v[1] for v in values}) != 1:
             return ToolOutcome(False, "missing_or_mixed_values")
         values = PathFilter.filter_values(values, question)
@@ -155,22 +199,6 @@ class NumericReranker(WorkflowTool):
         return ToolOutcome(True, "symbolic_selection", answers=answers, evidence=evidence,
                            stats={"plan": plan, "chain": chain, "query_ms": result.elapsed_ms,
                                   "cache_hit": result.cache_hit})
-
-    @staticmethod
-    def _parse_values(
-        rows: tuple[dict, ...], names: dict[str, str], chain: list[str], question: str
-    ) -> list[tuple]:
-        values = []
-        q_lower = question.lower()
-        for row in rows:
-            parsed = EvidenceFormatter.comparable(row.get("value", ""), chain)
-            mid = row.get("mid", "")
-            if parsed and mid in names:
-                name = names[mid]
-                if ("college" in q_lower or "university" in q_lower) and "high school" in name.lower():
-                    continue
-                values.append((name, parsed[0], parsed[1], row))
-        return values
 
     @staticmethod
     def _select(values: list, plan: dict, initial: AnswerResult) -> list:

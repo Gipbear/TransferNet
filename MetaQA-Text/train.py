@@ -7,7 +7,7 @@ import shutil
 import numpy as np
 from tqdm import tqdm
 import time
-from utils.misc import MetricLogger, load_glove, idx_to_one_hot, UseStyle, RAdam
+from utils.misc import MetricLogger, load_glove, idx_to_one_hot, RAdam
 from .data import DataLoader
 from .model import TransferNet
 from .predict import validate
@@ -55,11 +55,9 @@ def train(args):
         optimizer = optim.Adagrad(model.parameters(), args.lr, weight_decay=args.weight_decay)
     else:
         raise NotImplementedError
-    # scheduler = optim.lr_scheduler.MultiStepLR(optimizer=optimizer, milestones=[4], gamma=0.1)
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'max', factor=0.1, patience=5)
 
     meters = MetricLogger(delimiter="  ")
-    # validate(args, model, val_loader, device)
     logging.info("Start training........")
 
     for epoch in range(args.num_epoch):

@@ -65,7 +65,7 @@ class GateV2ReplayParityTests(unittest.TestCase):
             llm_produced_answers,
             load_entity_map,
         )
-        from kgqa.agent.common.qa_data import WebQSPQASample
+        from kgqa.core.qa_formats import WebQSPQASample
         from kgqa.agent.replay import _ReplaySession
 
         total = 1581

@@ -1,22 +1,51 @@
 """常驻加载 TransferNet，对无标签外部子图评分并调用原生 RSDPR。"""
+from __future__ import annotations
 
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
+from typing import Any
 
 import torch
 from transformers import AutoTokenizer
 
 from CompWebQ.model import TransferNet
-from kgqa.agent.workflow.config import WorkflowConfig
-from kgqa.agent.workflow.interfaces import GraphScorer
 from kgqa.core.contracts import SampleScore
 from kgqa.retrieve.engine import retrieve_one
 from kgqa.retrieve.graph.global_kg import GlobalKG
 from utils.huggingface import from_pretrained_local_first
 
 
-class TransferNetGraphScorer(GraphScorer):
+@dataclass(frozen=True)
+class GraphScoreParams:
+    """外部子图评分参数契约（仅包含评分所需字段，避免耦合上层 WorkflowConfig）。"""
+
+    max_paths: int = 20
+    triple_budget: int = 120
+    lambda_val: float = 0.2
+    eta: float = 1.0
+    penalty_mode: str = "adaptive"
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "GraphScoreParams":
+        allowed = {item.name for item in fields(cls)}
+        filtered = {key: value for key, value in raw.items() if key in allowed}
+        return cls(**filtered)
+
+    @classmethod
+    def from_config(cls, config: Any) -> "GraphScoreParams":
+        if isinstance(config, cls):
+            return config
+        return cls(**{item.name: getattr(config, item.name) for item in fields(cls)})
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class TransferNetGraphScorer:
+    """加载 TransferNet 检查点并对外部子图执行评分与路径检索。"""
+
     def __init__(self, ckpt: str, relations: str, bert_name: str, device: str = "cpu") -> None:
         forward = Path(relations).read_text().splitlines()
         self.rel2id = {name: i for i, name in enumerate([*forward, *[r + "_rev" for r in forward]])}
@@ -33,7 +62,8 @@ class TransferNetGraphScorer(GraphScorer):
         self.device = device
         self.lock = Lock()
 
-    def score(self, question: str, topics: tuple[str, ...], edges: list[list[str]], config: WorkflowConfig) -> dict:
+    def score(self, question: str, topics: tuple[str, ...], edges: list[list[str]],
+              params: GraphScoreParams) -> dict:
         known = [edge for edge in edges if edge[1] in self.rel2id]
         unknown = sorted({edge[1] for edge in edges if edge[1] not in self.rel2id})
         nodes = sorted(set(topics) | {node for h, _, t in known for node in (h, t)})
@@ -48,8 +78,8 @@ class TransferNetGraphScorer(GraphScorer):
         sample = self._forward(question, topics, ent2id, triples)
         result = retrieve_one(
             sample, GlobalKG.from_triples(triples), dict(enumerate(nodes)), self.id2rel,
-            beam_size=20, lambda_val=config.lambda_val, eta=config.eta,
-            threshold=0.01, penalty_mode=config.penalty_mode,
+            beam_size=20, lambda_val=params.lambda_val, eta=params.eta,
+            threshold=0.01, penalty_mode=params.penalty_mode,
         )
         return {"paths": result.paths, "unknown_relations": unknown, "num_steps": self.num_steps,
                 "score_source": "transfernet"}

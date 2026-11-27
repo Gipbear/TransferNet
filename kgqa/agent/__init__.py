@@ -3,15 +3,13 @@
 from .checked_batch import (
     CheckedBatchAgent,
     CheckedBatchAgentResult,
+    CheckedBatchConfig,
     CheckedBatchIteration,
-    CheckedBatchWebQAgent,
-    CheckedBatchWebQAgentResult,
 )
 
 __all__ = [
     "CheckedBatchAgent",
     "CheckedBatchAgentResult",
+    "CheckedBatchConfig",
     "CheckedBatchIteration",
-    "CheckedBatchWebQAgent",
-    "CheckedBatchWebQAgentResult",
 ]

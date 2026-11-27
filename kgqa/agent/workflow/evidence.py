@@ -80,3 +80,26 @@ class EvidenceFormatter:
                 item["display_to_canonical"] = {display: original}
                 edges[-1][2] = display
         return enriched
+
+    @staticmethod
+    def annotate_values(paths: tuple[dict, ...], values: dict[str, str],
+                        names: dict[str, str], chain: tuple) -> tuple[dict, ...]:
+        """按候选 MID 为每条路径尾标注各自属性值，供模型进行语义比较。"""
+        enriched = deepcopy(paths)
+        label = chain[-1].split(".")[-1].replace("_", " ")
+        by_name = {names[mid]: value for mid, value in values.items() if mid in names}
+        for item in enriched:
+            edges = item.get("path", [])
+            if not edges:
+                continue
+            value = values.get(item.get("tail_mid", ""))
+            if value is None:
+                value = by_name.get(edges[-1][2])
+            if value is None or value == "":
+                continue
+            original = edges[-1][2]
+            display = f"{original} ({label}: {value})"
+            item["canonical_tail"] = original
+            item["display_to_canonical"] = {display: original}
+            edges[-1][2] = display
+        return enriched

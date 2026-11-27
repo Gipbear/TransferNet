@@ -30,6 +30,6 @@ class TestPfitEvalBatch(unittest.TestCase):
                 ])
             load_model.assert_called_once_with(model="model", max_seq_length=2048, adapter=None)
             self.assertEqual(run_eval.call_count, 2)
-            self.assertTrue(run_eval.call_args_list[0].kwargs["no_paths"])
-            self.assertFalse(run_eval.call_args_list[1].kwargs["no_paths"])
+            self.assertTrue(run_eval.call_args_list[0].args[0].no_paths)
+            self.assertFalse(run_eval.call_args_list[1].args[0].no_paths)
             self.assertIs(run_eval.call_args_list[0].kwargs["loaded_model"], run_eval.call_args_list[1].kwargs["loaded_model"])

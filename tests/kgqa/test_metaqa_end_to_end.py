@@ -37,9 +37,9 @@ class TestMetaQAEndToEnd(unittest.TestCase):
 
     def _offline(self):
         from kgqa.retrieve.datasets.registry import get_adapter
-        from kgqa.retrieve.backends.offline import OfflineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         adapter = get_adapter("metaqa", input_dir=INPUT_DIR)
-        return OfflineBackend(adapter, cache_path=self.cache)
+        return BundleRetriever.from_cache(adapter, cache_path=self.cache)
 
     def test_offline_retrieves_paths_all_hops(self):
         backend = self._offline()
@@ -74,11 +74,12 @@ class TestMetaQAEndToEnd(unittest.TestCase):
     def test_online_offline_parity_first3(self):
         from kgqa.retrieve.datasets.registry import get_adapter
         from kgqa.backbone.metaqa import MetaQAScoreProducer
-        from kgqa.retrieve.backends.online import OnlineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         adapter = get_adapter("metaqa", input_dir=INPUT_DIR)
-        online = OnlineBackend(adapter, MetaQAScoreProducer(per_hop_limit=3),
-                               ckpt_path=CKPT, input_dir=INPUT_DIR, qa_file=TEST_PT,
-                               batch_size=64)
+        online = BundleRetriever.from_producer(
+            adapter, MetaQAScoreProducer(per_hop_limit=3),
+            ckpt_path=CKPT, input_dir=INPUT_DIR, qa_file=TEST_PT, batch_size=64,
+        )
         off = self._offline()
         for idx in range(3):
             ro = online.retrieve(idx)

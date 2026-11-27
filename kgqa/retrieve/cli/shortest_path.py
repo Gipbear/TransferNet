@@ -42,7 +42,7 @@ def run_shortest_path(args: argparse.Namespace):
         drop_loopback=args.drop_loopback,
     )
     adapter = get_adapter(_adapter_name(args.dataset, args.backbone), input_dir=args.input_dir)
-    bundle = adapter.score_loader().load(args.cache)
+    bundle = adapter.load_scores(args.cache)
     samples = bundle.samples[:args.limit] if args.limit else bundle.samples
     edge_source = adapter.kg_edge_source(samples[0]) if samples else None
     run_dir = configure_runtime(

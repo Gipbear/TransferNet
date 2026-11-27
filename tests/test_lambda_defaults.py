@@ -26,9 +26,9 @@ class LambdaDefaultTests(unittest.TestCase):
         self.assertEqual(build_parser().get_default("lambda_val"), 0.2)
 
     def test_agent_run_default(self):
-        from kgqa.agent.checked_batch import CheckedBatchAgent
+        from kgqa.agent.checked_batch import CheckedBatchConfig
 
-        self.assertEqual(param_default(CheckedBatchAgent.run, "lambda_val"), 0.2)
+        self.assertEqual(CheckedBatchConfig().lambda_val, 0.2)
 
     def test_path_retrieve_tool_default(self):
         from kgqa.agent.tools.path_retrieve import PathRetrieveTool

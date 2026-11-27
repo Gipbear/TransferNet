@@ -27,6 +27,7 @@ from datetime import datetime
 from kgqa.pfit import manifest as manifest_mod
 from kgqa.pfit.blocks import grouped_split_indices
 from kgqa.runtime import add_runtime_arguments, configure_runtime, emit_event, update_progress
+from kgqa.serving.llm.loader import ModelLoadConfig, load_unsloth_model
 from utils.huggingface import resolve_model_path_local_first
 
 log = logging.getLogger("pfit.train")
@@ -330,18 +331,13 @@ def run_train(*, exp_dir: str, train_file: str = None,
     import torch
     from trl import SFTTrainer
 
-    model_path = resolve_model_path_local_first(model)
-    load_kwargs = {
-        "model_name": model_path,
-        "max_seq_length": max_seq_len,
-        "dtype": None,
-        "load_in_4bit": model_precision == "4bit",
-        "load_in_16bit": model_precision == "16bit",
-        "local_files_only": True,
-    }
-    if text_only:
-        load_kwargs["text_only"] = True
-    model_obj, tokenizer = FastLanguageModel.from_pretrained(**load_kwargs)
+    load_cfg = ModelLoadConfig(
+        model_name=resolve_model_path_local_first(model),
+        max_seq_length=max_seq_len,
+        model_precision=model_precision,
+        text_only=text_only,
+    )
+    model_obj, tokenizer = load_unsloth_model(load_cfg, for_inference=False)
     model_obj = FastLanguageModel.get_peft_model(
         model_obj,
         r=lora_rank,

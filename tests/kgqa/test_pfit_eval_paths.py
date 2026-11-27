@@ -126,22 +126,18 @@ class TestDirectAnswerMode(unittest.TestCase):
             "golden": ["answer"],
             "mmr_reason_paths": [{"path": [["topic", "relation", "answer"]], "log_score": 0.0}],
         }]
-        cfg = {
-            "entity_map_dict": None, "rev_entity_map": None, "use_entity_names": True,
-            "fmt": "v2", "path_format": "chain", "show_score": False,
-            "system_prompt": None, "no_paths": False, "reject_prompt": False,
-            "max_paths": 0, "intervention": None, "noise_paths": 0,
-            "dedupe_tail_paths": False, "shuffle_paths": False, "seed": 17,
-            "batch_size": 1, "max_new_tokens": 8, "show_progress": False,
-            "progress_interval": 50, "run_dir": None, "direct_answer": True,
-        }
+        from kgqa.pfit.contracts import PfitEvalConfig
+        cfg = PfitEvalConfig(
+            dataset="webqsp", input_path="in.jsonl", exp_dir="exp",
+            entity_repr="name", fmt="v2", path_format="chain",
+            seed=17, batch_size=1, max_new_tokens=8, show_progress=False, direct_answer=True,
+        )
+        ctx = pfit_eval.EvalRunContext(spec=spec, system_prompt="sys")
 
         # When: 执行一轮真实的 prompt 构建与生成调用。
-        with tempfile.TemporaryDirectory() as directory:
-            predictions_path = str(Path(directory) / "predictions.jsonl")
-            fake_torch = types.SimpleNamespace(inference_mode=contextlib.nullcontext)
-            with mock.patch.dict(sys.modules, {"torch": fake_torch}):
-                pfit_eval.run_single(samples, model, tokenizer, cfg, spec, 0, predictions_path, 1)
+        fake_torch = types.SimpleNamespace(inference_mode=contextlib.nullcontext)
+        with mock.patch.dict(sys.modules, {"torch": fake_torch}):
+            pfit_eval.run_single(samples, model, tokenizer, cfg, ctx, 0)
 
         # Then: chat template 收到官方定义的关闭思考参数。
         self.assertFalse(tokenizer.apply_chat_template.call_args.kwargs["enable_thinking"])

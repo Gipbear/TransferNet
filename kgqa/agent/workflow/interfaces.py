@@ -2,7 +2,6 @@
 
 from abc import ABC, abstractmethod
 
-from kgqa.agent.workflow.config import WorkflowConfig
 from kgqa.agent.workflow.models import AnswerResult, QueryResult, RouteDecision, RuntimeQuestion, ToolOutcome
 
 
@@ -42,9 +41,3 @@ class KnowledgeSource(ABC):
     @abstractmethod
     def labels(self, mids: list[str]) -> QueryResult:
         """查询实体英文展示名称。"""
-
-
-class GraphScorer(ABC):
-    @abstractmethod
-    def score(self, question: str, topics: tuple[str, ...], edges: list[list[str]], config: WorkflowConfig) -> dict:
-        """对外部子图评分并返回带来源的路径。"""

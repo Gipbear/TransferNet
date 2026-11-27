@@ -2,14 +2,14 @@
 
 import argparse
 
+from typing import Any
+
 import requests
 import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict
 
-from kgqa.agent.workflow.config import WorkflowConfig
-from kgqa.agent.workflow.graph_score import TransferNetGraphScorer
-from kgqa.agent.workflow.interfaces import GraphScorer
+from kgqa.serving.graph_score import GraphScoreParams, TransferNetGraphScorer
 
 
 class GraphRequest(BaseModel):
@@ -20,17 +20,16 @@ class GraphRequest(BaseModel):
     workflow: dict
 
 
-class GraphScoringClient(GraphScorer):
+class GraphScoringClient:
     def __init__(self, url: str = "http://127.0.0.1:8791") -> None:
         self.url = url.rstrip("/")
         self.session = requests.Session()
         self.session.trust_env = False
 
-    def score(self, question: str, topics: tuple, edges: list, config: WorkflowConfig) -> dict:
-        scoring_fields = ("max_paths", "triple_budget", "lambda_val", "eta", "penalty_mode")
-        workflow = {name: getattr(config, name) for name in scoring_fields}
+    def score(self, question: str, topics: tuple, edges: list, config: GraphScoreParams | Any) -> dict:
+        params = GraphScoreParams.from_config(config)
         response = self.session.post(self.url + "/score", timeout=120, json={
-            "question": question, "topics": list(topics), "edges": edges, "workflow": workflow,
+            "question": question, "topics": list(topics), "edges": edges, "workflow": params.to_dict(),
         })
         response.raise_for_status()
         return response.json()
@@ -45,10 +44,10 @@ def create_app(scorer: TransferNetGraphScorer) -> FastAPI:
 
     @app.post("/score")
     def score(request: GraphRequest) -> dict:
-        config = WorkflowConfig.from_dict(request.workflow)
-        if len(request.edges) > config.triple_budget:
+        params = GraphScoreParams.from_dict(request.workflow)
+        if len(request.edges) > params.triple_budget:
             return {"paths": [], "reason": "triple_budget_exceeded"}
-        return scorer.score(request.question, tuple(request.topics), request.edges, config)
+        return scorer.score(request.question, tuple(request.topics), request.edges, params)
 
     return app
 

@@ -1,15 +1,11 @@
 """离线重放单例：一次加载 entity_map/轨迹，多次复用。"""
 from __future__ import annotations
 
-import sys
 import threading
 from pathlib import Path
 from typing import Any, Optional
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(ROOT / "scripts"))
-
+from kgqa.agent.common.eval_records import build_replay_eval_record, sample_from_replay_record
 from kgqa.agent.replay import _ReplaySession
 from kgqa.agent.common import load_entity_map
 from .data import load_trace_index
@@ -72,8 +68,9 @@ class DemoReplayer:
             record.get("named_topics", []),
             shaped.get("kg_completion_paths", []))
         if eval_view:
-            from replay_ch5_ablation import _record_for_result, _sample_from_record
-            rec = _record_for_result(sample_index, _sample_from_record(record), result)
+            rec = build_replay_eval_record(
+                sample_index, sample_from_replay_record(record), result
+            )
             shaped["eval"] = {
                 # 展示层按名字去重（不同 MID 可能同名），指标仍按 MID 计算
                 "gold_names": list(dict.fromkeys(

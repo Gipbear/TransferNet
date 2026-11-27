@@ -23,9 +23,9 @@ class TestCWQEndToEnd(unittest.TestCase):
 
     def _offline(self):
         from kgqa.retrieve.datasets.registry import get_adapter
-        from kgqa.retrieve.backends.offline import OfflineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         adapter = get_adapter("cwq", input_dir=INPUT_DIR)
-        return OfflineBackend(adapter, cache_path=self.cache)
+        return BundleRetriever.from_cache(adapter, cache_path=self.cache)
 
     def test_cache_contains_triples(self):
         cache = torch.load(self.cache, weights_only=False)
@@ -59,11 +59,12 @@ class TestCWQEndToEnd(unittest.TestCase):
     def test_online_offline_parity_first3(self):
         from kgqa.retrieve.datasets.registry import get_adapter
         from kgqa.backbone.cwq import CWQScoreProducer
-        from kgqa.retrieve.backends.online import OnlineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         adapter = get_adapter("cwq", input_dir=INPUT_DIR)
         producer = CWQScoreProducer(limit=20, bert_name="BAAI/bge-base-en-v1.5", rev=True)
-        online = OnlineBackend(adapter, producer, ckpt_path=CKPT,
-                               input_dir=INPUT_DIR, qa_file=QA_FILE)
+        online = BundleRetriever.from_producer(
+            adapter, producer, ckpt_path=CKPT, input_dir=INPUT_DIR, qa_file=QA_FILE
+        )
         off = self._offline()
         for idx in range(3):
             ro = online.retrieve(idx)

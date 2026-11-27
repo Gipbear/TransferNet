@@ -14,16 +14,17 @@ QA = "data/input/WebQSP/QA_data/WebQuestionsSP/qa_test_webqsp_fixed_1581.txt"
 class TestBackendParity(unittest.TestCase):
     def test_online_matches_offline_first3(self):
         from kgqa.retrieve.datasets.registry import get_adapter
-        from kgqa.retrieve.backends.offline import OfflineBackend
         from kgqa.backbone.webqsp import WebQSPScoreProducer
-        from kgqa.retrieve.backends.online import OnlineBackend
+        from kgqa.retrieve.backends import BundleRetriever
 
         params = dict(beam_size=50, lambda_val=0.2,
                       threshold=0.01, eta=1.0)
         adapter = get_adapter("webqsp", input_dir=INPUT_DIR)
-        offline = OfflineBackend(adapter, cache_path=CACHE)
-        online = OnlineBackend(adapter, WebQSPScoreProducer(), ckpt_path=CKPT,
-                               input_dir=INPUT_DIR, qa_file=QA, split="test")
+        offline = BundleRetriever.from_cache(adapter, cache_path=CACHE)
+        online = BundleRetriever.from_producer(
+            adapter, WebQSPScoreProducer(), ckpt_path=CKPT,
+            input_dir=INPUT_DIR, qa_file=QA, split="test",
+        )
 
         for i in range(3):
             ro = offline.retrieve(i, **params)

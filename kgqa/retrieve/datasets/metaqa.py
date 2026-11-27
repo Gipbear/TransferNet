@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import json
 
-from kgqa.core.contracts import MetricSpec, QASample, ScoreLoader
+from kgqa.core.contracts import MetricSpec, QASample
 from kgqa.retrieve.datasets.base import DatasetAdapter
 from kgqa.retrieve.graph.global_kg import GlobalKG
-from kgqa.retrieve.cache.metaqa import MetaQAScoreLoader
 
 
 class MetaQAAdapter(DatasetAdapter):
     name = "metaqa"
     max_hop = 3
+    default_cache_dataset = "MetaQA"
 
     def __init__(self, input_dir: str = "data/input/MetaQA_KB"):
         self.input_dir = input_dir
@@ -42,9 +42,6 @@ class MetaQAAdapter(DatasetAdapter):
         if self._kg is None:
             self._kg = GlobalKG.from_metaqa_npy(self.input_dir)
         return self._kg
-
-    def score_loader(self) -> ScoreLoader:
-        return MetaQAScoreLoader()
 
     def metric_spec(self) -> MetricSpec:
         return MetricSpec(gold_key="name", group_by="hop",

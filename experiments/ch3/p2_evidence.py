@@ -306,7 +306,7 @@ def run_efficiency(config: dict[str, Any], project_dir: Path, output_dir: Path) 
     cache_path = project_dir / settings["cache"]
     input_dir = project_dir / settings["input_dir"]
     adapter = get_adapter(config["dataset"], input_dir=str(input_dir))
-    bundle = adapter.score_loader().load(str(cache_path))
+    bundle = adapter.load_scores(str(cache_path))
     limit = int(settings.get("sample_limit", 0))
     samples = bundle.samples[:limit] if limit else bundle.samples
     if not samples:

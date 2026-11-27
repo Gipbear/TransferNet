@@ -17,13 +17,13 @@ from kgqa.agent import CheckedBatchAgent
 from kgqa.agent.replay import replay_record
 from kgqa.agent.common.eval_records import build_eval_record
 from kgqa.agent.common import get_all_path_entities
-from kgqa.agent.common.metrics import (
+from kgqa.core.answer_metrics import (
     compute_answer_metrics,
     compute_faithfulness,
     label_golden_indices,
     llm_produced_answers,
 )
-from kgqa.agent.common.qa_data import WebQSPQASample
+from kgqa.core.qa_formats import WebQSPQASample
 from kgqa.agent.tools.answer_with_paths import AnswerWithPathsToolResult
 from kgqa.agent.tools.cited_path_check import CitedPathCheckResult
 from kgqa.agent.tools.path_retrieve import PathRetrieveToolResult
@@ -200,7 +200,7 @@ class ReplayEquivalenceTests(unittest.TestCase):
                 )
 
     def test_ladder_configs_produce_distinct_answers(self):
-        # 保证场景确实区分各档(否则等价测试是空的)
+        # 确保各档位场景能够产出可区分的答案，避免等价校验退化为空检验
         entity_map = self.scenario[0]
         answers = {
             name: tuple(replay_record(self.record, entity_map=entity_map, batch_size=2, **flags)

@@ -253,7 +253,7 @@ class TestExperimentRunners(unittest.TestCase):
                 {"id": "relation", "label": "仅关系", "retrieve": {"step_score_mode": "relation_only", "eta": 0.0}},
             ],
         }
-        items = run_ch3._score_ablation_items(config)
+        items = run_ch3._named_ablation_items(config, "score_component_ablation")
         self.assertEqual([item["id"] for item in items], ["joint", "relation"])
         self.assertEqual(items[1]["retrieve"]["beam_size"], 20)
         self.assertEqual(items[1]["retrieve"]["step_score_mode"], "relation_only")

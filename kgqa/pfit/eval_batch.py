@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
+from kgqa.pfit.contracts import PfitEvalConfig
 from kgqa.pfit.eval import load_inference_model, run_eval
 from kgqa.runtime import configure_runtime, emit_event, update_progress
 
@@ -44,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
             argparse.Namespace(run_dir=str(run_dir), log_level=args.log_level),
             command="第三章下游大模型问答", manifest=job["manifest"],
         )
-        summary = run_eval(
+        cfg = PfitEvalConfig(
             dataset=args.dataset, input_path=job["input"], exp_dir=job["exp_dir"],
             adapter=args.adapter, fmt=args.fmt, path_format=args.path_format,
             entity_repr=args.entity_repr, no_paths=bool(job.get("no_paths")),
@@ -54,8 +55,9 @@ def main(argv: list[str] | None = None) -> int:
             model=args.model, max_seq_length=args.max_seq_length,
             max_new_tokens=args.max_new_tokens, batch_size=args.batch_size,
             show_progress=not args.no_progress, progress_interval=args.progress_interval,
-            run_dir=str(run_dir), loaded_model=model_obj, loaded_tokenizer=tokenizer,
+            run_dir=str(run_dir),
         )
+        summary = run_eval(cfg, loaded_model=model_obj, loaded_tokenizer=tokenizer)
         update_progress(run_dir, completed=1, total=1, status="completed", phase="下游大模型问答")
         emit_event(run_dir, "phase_end", condition=job.get("condition"), layer=job.get("layer"))
         print(json.dumps({"condition": job.get("condition"), "overall": summary.get("overall", summary)}, ensure_ascii=False))

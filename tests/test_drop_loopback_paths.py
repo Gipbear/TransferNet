@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from kgqa.retrieve.api.service import PathRetrieveService
+from kgqa.retrieve.datasets.registry import get_adapter
 from kgqa.retrieve.engine import drop_loopback_paths
-# legacy 集成对拍:CachedPathRetriever 只读保留,kgqa 侧等价覆盖见 tests/kgqa/test_server_full.py
-from oh_my_agent.path_retrieve_server.service import CachedPathRetriever
 
 
 class DropLoopbackPureFunctionTests(unittest.TestCase):
@@ -91,10 +91,11 @@ class DropLoopbackIntegrationTests(unittest.TestCase):
             root = Path(td)
             write_input(root / "input")
             write_cache(root / "cache.pt")
-            retriever = CachedPathRetriever(
-                cache_path=str(root / "cache.pt"), input_dir=str(root / "input")
+            service = PathRetrieveService(
+                get_adapter("webqsp", input_dir=str(root / "input")),
+                cache_path=str(root / "cache.pt"),
             )
-            result = retriever.retrieve(sample_index=0)
+            result = service.retrieve(sample_index=0)
 
         # 没有任何返回路径的尾 == topic
         for path in result.mmr_reason_paths:
@@ -110,11 +111,12 @@ class DropLoopbackIntegrationTests(unittest.TestCase):
             root = Path(td)
             write_input(root / "input")
             write_cache(root / "cache.pt")
-            retriever = CachedPathRetriever(
-                cache_path=str(root / "cache.pt"), input_dir=str(root / "input")
+            service = PathRetrieveService(
+                get_adapter("webqsp", input_dir=str(root / "input")),
+                cache_path=str(root / "cache.pt"),
             )
-            kept = retriever.retrieve(sample_index=0, drop_loopback=True)
-            unfiltered = retriever.retrieve(sample_index=0, drop_loopback=False)
+            kept = service.retrieve(sample_index=0, drop_loopback=True)
+            unfiltered = service.retrieve(sample_index=0, drop_loopback=False)
 
         self.assertGreater(
             len(unfiltered.mmr_reason_paths), len(kept.mmr_reason_paths)

@@ -12,7 +12,7 @@ def _rels_from(path_dict):
 
 @unittest.skipUnless(artifact_test_available(CACHE), ARTIFACT_TEST_SKIP_REASON)
 class TestWebQSPRegression(unittest.TestCase):
-    def test_offline_paths_match_legacy(self):
+    def test_offline_paths_match_baseline(self):
         from kgqa.retrieve.graph.global_kg import GlobalKG
         from kgqa.retrieve.engine import (
             candidate_hop_numbers, candidate_to_tuple,
@@ -21,7 +21,7 @@ class TestWebQSPRegression(unittest.TestCase):
         )
         from kgqa.retrieve.cache.base import load_score_cache
         from kgqa.retrieve.datasets.registry import get_adapter
-        from kgqa.retrieve.backends.offline import OfflineBackend
+        from kgqa.retrieve.backends import BundleRetriever
 
         params = dict(eta=1.0, threshold=0.01,
                       beam_size=50, lambda_val=0.2)
@@ -31,7 +31,7 @@ class TestWebQSPRegression(unittest.TestCase):
         ved = GlobalKG.from_input_dir(INPUT_DIR).valid_edges_dict
         N = 50
 
-        def legacy_rel_name_seqs(sample):
+        def baseline_rel_name_seqs(sample):
             hop_nums = candidate_hop_numbers(len(sample["rel_probs"]))
             rel_dicts, ent_dicts = [], []
             for t in range(max(hop_nums)):
@@ -53,14 +53,14 @@ class TestWebQSPRegression(unittest.TestCase):
             return [[id2rel.get(r, str(r)) for r in candidate_to_tuple(c)[1]] for c in selected]
 
         adapter = get_adapter("webqsp", input_dir=INPUT_DIR)
-        backend = OfflineBackend(adapter, cache_path=CACHE)
+        backend = BundleRetriever.from_cache(adapter, cache_path=CACHE)
 
         for i in range(N):
-            legacy = legacy_rel_name_seqs(cache["samples"][i])
+            baseline = baseline_rel_name_seqs(cache["samples"][i])
             r = backend.retrieve(i, drop_loopback=False, **params)
             new = [_rels_from(p) for p in r.paths]
-            self.assertEqual(len(new), len(legacy), f"sample {i} 路径数不一致")
-            self.assertEqual(new, legacy, f"sample {i} rels 序列不一致")
+            self.assertEqual(len(new), len(baseline), f"sample {i} 路径数不一致")
+            self.assertEqual(new, baseline, f"sample {i} rels 序列不一致")
 
 
 if __name__ == "__main__":

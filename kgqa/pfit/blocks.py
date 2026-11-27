@@ -21,7 +21,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from kgqa.pfit.build import augment, label_paths, output_v2, output_v2_reject
+from kgqa.pfit.labeling import augment, label_paths, output_v2, output_v2_reject
 from kgqa.pfit.formats import build_user_content, map_answers, select_format_prompt
 
 DEFAULT_SEED = 17

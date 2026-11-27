@@ -27,17 +27,11 @@ if str(ROOT) not in sys.path:
 
 from kgqa.agent.replay import _ReplaySession
 from kgqa.agent.common import (
-    build_eval_record,
-    cited_indices_for_answers,
-    compute_answer_metrics,
-    compute_faithfulness,
-    get_all_path_entities,
-    label_golden_indices,
-    llm_produced_answers,
+    build_replay_eval_record,
     load_entity_map,
+    sample_from_replay_record,
     summarize_checked_batch_records,
 )
-from kgqa.agent.common.qa_data import WebQSPQASample
 
 RESULT_FILENAME = "checked_batch_eval.jsonl"
 SUMMARY_FILENAME = "checked_batch_eval_summary.json"
@@ -68,37 +62,6 @@ def _ladder_configs(score_margin: float) -> dict[str, dict[str, Any]]:
     }
 
 
-def _sample_from_record(record: dict[str, Any]) -> WebQSPQASample:
-    return WebQSPQASample(
-        question_raw=record.get("question_raw", record.get("question", "")),
-        question=record.get("question", ""),
-        topic_mid=record.get("topic_mid", ""),
-        gold_mids=list(record.get("gold_mids", [])),
-    )
-
-
-def _record_for_result(sample_index: int, sample: WebQSPQASample, result) -> dict[str, Any]:
-    answer_metrics = compute_answer_metrics(
-        result.pred_answer_disambiguated_mids, sample.gold_mids
-    )
-    faith = compute_faithfulness(
-        cited_indices=cited_indices_for_answers(
-            set(result.final_accepted_path_indices)
-            | set(result.relation_expanded_path_indices),
-            result.raw_mmr_reason_paths,
-            result.pred_answer_disambiguated_mids,
-        ),
-        golden_indices=label_golden_indices(result.raw_mmr_reason_paths, sample.gold_mids),
-        pred_answers=llm_produced_answers(
-            result.pred_answer_names,
-            result.pred_answer_disambiguated_mids,
-            result.large_answer_expanded_mids,
-        ),
-        path_entities=get_all_path_entities(result.named_mmr_reason_paths),
-    )
-    return build_eval_record(sample_index, sample, result, answer_metrics, faith)
-
-
 def replay_config(
     records: list[dict[str, Any]],
     *,
@@ -112,7 +75,7 @@ def replay_config(
     # 复用同一个 session(agent 只建一次反向映射),逐条回放
     out_records: list[dict[str, Any]] = []
     for record in records:
-        sample = _sample_from_record(record)
+        sample = sample_from_replay_record(record)
         result = session.replay(
             record,
             allow_prefix=allow_prefix,
@@ -122,7 +85,7 @@ def replay_config(
             **flags,
         )
         out_records.append(
-            _record_for_result(record.get("sample_index", 0), sample, result)
+            build_replay_eval_record(record.get("sample_index", 0), sample, result)
         )
     return out_records, summarize_checked_batch_records(out_records)
 

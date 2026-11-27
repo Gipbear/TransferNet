@@ -10,8 +10,7 @@ from utils.misc import batch_device
 from WebQSP.data import DataLoader, load_graph
 from WebQSP.model import TransferNet
 from WebQSP.predict import id_score_pairs
-from kgqa.backbone.base import ScoreProducer
-from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle
+from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle, ScoreProducer
 
 
 class WebQSPScoreProducer(ScoreProducer):

@@ -9,6 +9,7 @@ from tqdm import tqdm
 
 from kgqa.retrieve.datasets.registry import get_adapter
 from kgqa.backbone import make_score_producer
+from kgqa.retrieve.backends import BundleRetriever
 from kgqa.retrieve.engine import (
     PENALTY_MODES,
     RELATION_NORMALIZATION_MODES,
@@ -72,17 +73,19 @@ def build_backend(args):
     adapter_name = _adapter_name(args.dataset, args.backbone)
     adapter = get_adapter(adapter_name, input_dir=args.input_dir)
     if args.backend == "offline":
-        from kgqa.retrieve.backends.offline import OfflineBackend
         if not args.cache:
             raise SystemExit("--backend offline 需要 --cache")
-        return OfflineBackend(adapter, cache_path=args.cache)
-    from kgqa.retrieve.backends.online import OnlineBackend
+        return BundleRetriever.from_cache(adapter, cache_path=args.cache)
     if not (args.ckpt and args.qa_file):
         raise SystemExit("--backend online 需要 --ckpt 和 --qa_file")
-    backend = OnlineBackend(adapter, _make_producer(args.dataset, args.backbone), ckpt_path=args.ckpt,
-                            input_dir=args.input_dir, qa_file=args.qa_file,
-                            split=args.split)
-    return backend
+    return BundleRetriever.from_producer(
+        adapter,
+        _make_producer(args.dataset, args.backbone),
+        ckpt_path=args.ckpt,
+        input_dir=args.input_dir,
+        qa_file=args.qa_file,
+        split=args.split,
+    )
 
 
 def run_retrieval(args):

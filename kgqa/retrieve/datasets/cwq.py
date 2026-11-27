@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import json
 
-from kgqa.core.contracts import MetricSpec, QASample, ScoreLoader
+from kgqa.core.contracts import MetricSpec, QASample
 from kgqa.retrieve.datasets.base import DatasetAdapter
 from kgqa.retrieve.graph.global_kg import GlobalKG
-from kgqa.retrieve.cache.cwq import CWQScoreLoader
 
 
 class CWQAdapter(DatasetAdapter):
     name = "cwq"
     max_hop = 2
+    default_cache_dataset = "CWQ"
 
     def __init__(self, input_dir: str = "data/input/CWQ"):
         self.input_dir = input_dir
@@ -44,9 +44,6 @@ class CWQAdapter(DatasetAdapter):
         if triples is None:
             raise ValueError("CWQ 为逐样本子图，kg_edge_source 需要带 triples 的 sample")
         return GlobalKG.from_triples(triples)
-
-    def score_loader(self) -> ScoreLoader:
-        return CWQScoreLoader()
 
     def metric_spec(self) -> MetricSpec:
         return MetricSpec(gold_key="mid", group_by=None,

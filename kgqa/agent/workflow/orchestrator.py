@@ -55,6 +55,8 @@ class MasterQAWorkflow:
                         calls += 1
                         call_results.append(followup)
                         if followup.format_ok:
+                            if branch == "comparison" and tool.reason == "comparative_enrichment":
+                                followup = self._prioritize_answers(followup, initial)
                             final, paths, source = followup, self._used_paths(tool.paths, followup), branch
                         else:
                             reason = "followup_transport_error" if followup.generation_error else "followup_format_error"
@@ -76,6 +78,17 @@ class MasterQAWorkflow:
     @staticmethod
     def _used_paths(paths: tuple[dict, ...], answer: AnswerResult) -> tuple[dict, ...]:
         return paths if answer.used_path_count is None else paths[:answer.used_path_count]
+
+    @staticmethod
+    def _prioritize_answers(answer: AnswerResult, initial: AnswerResult) -> AnswerResult:
+        """属性富化重答后保留初答顺序，避免答案集合扩大反而丢失首位命中。"""
+        priority = {item.strip().casefold() for item in initial.answers if item}
+        ordered = [item for item in answer.answers if item.strip().casefold() in priority]
+        ordered += [item for item in answer.answers if item.strip().casefold() not in priority]
+        unique = {}
+        for item in ordered:
+            unique.setdefault(item.strip().casefold(), item)
+        return replace(answer, answers=tuple(unique.values()))
 
     def _run_tool(self, branch: str, question: RuntimeQuestion, initial: AnswerResult) -> ToolOutcome:
         try:

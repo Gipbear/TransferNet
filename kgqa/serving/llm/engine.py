@@ -1,13 +1,13 @@
 """ModelEngine：封装 LLM 模型加载、prompt 渲染、批量生成。"""
 
 import logging
-import sys
 import time
 from typing import Optional
 
 import torch
 
 from .config import ServerConfig
+from .loader import ModelLoadConfig, load_unsloth_model
 
 log = logging.getLogger(__name__)
 
@@ -26,41 +26,16 @@ class ModelEngine:
 
     def load(self, cfg: ServerConfig) -> None:
         """加载 base 模型与可选 LoRA adapter。"""
-        try:
-            from unsloth import FastLanguageModel
-        except ImportError:
-            sys.exit("[Error] unsloth 未安装。pip install unsloth")
-
         log.info("加载 base 模型: %s", cfg.model_name)
-        load_kwargs = {
-            "model_name": cfg.model_name,
-            "max_seq_length": cfg.max_seq_length,
-            "dtype": None,
-            "load_in_4bit": cfg.model_precision == "4bit",
-            "load_in_16bit": cfg.model_precision == "16bit",
-            "local_files_only": True,
-        }
-        if cfg.text_only:
-            load_kwargs["text_only"] = True
-        model, tokenizer = FastLanguageModel.from_pretrained(**load_kwargs)
-        if cfg.text_only and not model.config.architectures:
-            model.config.architectures = [type(model).__name__]
-
-        if cfg.adapter_path:
-            log.info("加载 LoRA adapter: %s", cfg.adapter_path)
-            from peft import PeftModel
-            model = PeftModel.from_pretrained(model, cfg.adapter_path)
-            self._adapter_loaded = True
-            self._adapter_path = cfg.adapter_path
-        else:
-            self._adapter_loaded = False
-
-        FastLanguageModel.for_inference(model)
-        model.eval()
-
-        tokenizer.padding_side = "left"
-        if tokenizer.pad_token is None:
-            tokenizer.pad_token = tokenizer.eos_token
+        load_cfg = ModelLoadConfig(
+            model_name=cfg.model_name,
+            max_seq_length=cfg.max_seq_length,
+            model_precision=cfg.model_precision,
+            text_only=cfg.text_only,
+        )
+        model, tokenizer = load_unsloth_model(load_cfg, adapter_path=cfg.adapter_path, for_inference=True)
+        self._adapter_loaded = bool(cfg.adapter_path)
+        self._adapter_path = cfg.adapter_path or ""
 
         self._model = model
         self._tokenizer = tokenizer

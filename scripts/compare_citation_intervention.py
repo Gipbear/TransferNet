@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kgqa.pfit.eval import compute_answer_metrics
+from kgqa.core.answer_metrics import compute_answer_metrics
 
 
 def load_predictions(path: str) -> dict:

@@ -13,6 +13,7 @@ class RuntimeQuestion:
     topic_mids: tuple[str, ...] = ()
     paths: tuple[dict, ...] = ()
     candidates: tuple[dict, ...] = ()
+    group_tails: dict[str, list[str]] = field(default_factory=dict, hash=False, compare=False)
 
     @classmethod
     def from_record(cls, raw: dict) -> "RuntimeQuestion":
@@ -23,9 +24,12 @@ class RuntimeQuestion:
         candidates = []
         for item in raw.get("candidates", []):
             candidates.append({key: deepcopy(item[key]) for key in ("name", "mids", "resolution") if key in item})
+        raw_gt = raw.get("group_tails", {})
+        group_tails = dict(raw_gt) if isinstance(raw_gt, dict) else {}
         return cls(
             int(raw["sample_index"]), str(raw.get("id", raw["sample_index"])), str(raw["question"]),
             tuple(raw.get("topic_mids", [])), tuple(paths), tuple(candidates),
+            group_tails=group_tails,
         )
 
     def to_dict(self) -> dict:

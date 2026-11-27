@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from kgqa.agent.workflow.ablations import WorkflowAblations
+from kgqa.agent.workflow.ablations import WORKFLOW_ABLATION_VARIANTS, replay_workflow_ablation
 from kgqa.agent.workflow.persistence import ArtifactStore
 from kgqa.agent.workflow.scoring import WorkflowScorer
 from kgqa.runtime import file_fingerprint
@@ -25,8 +25,8 @@ def main(argv: list[str] | None = None) -> None:
               "partial": len(records) != len(labels), "variants": {},
               "fingerprints": {"predictions": file_fingerprint(args.predictions),
                                "labels_source": file_fingerprint(args.labels_source)}}
-    for variant in WorkflowAblations.VARIANTS:
-        rows = WorkflowAblations.replay(records, variant)
+    for variant in WORKFLOW_ABLATION_VARIANTS:
+        rows = replay_workflow_ablation(records, variant)
         report["variants"][variant] = WorkflowScorer.score_records(rows, labels)
     ArtifactStore.atomic_text(Path(args.output), json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({k: v["paired_hit"] for k, v in report["variants"].items()}, ensure_ascii=False))

@@ -1,7 +1,7 @@
 """TransferNet 在线得分生产器。"""
 from __future__ import annotations
 
-from kgqa.backbone.base import ScoreProducer
+from kgqa.core.contracts import ScoreProducer
 
 
 def make_score_producer(

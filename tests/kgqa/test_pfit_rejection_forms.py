@@ -9,7 +9,8 @@ National Museum of Fine Arts、Nanny and the Professor 一并误判为拒答。
 """
 import unittest
 
-from kgqa.pfit.eval import REJECTION_SENTINEL, is_rejection_response, is_rejection_text
+from kgqa.core.answer_metrics import is_rejection_text
+from kgqa.pfit.parsing import REJECTION_SENTINEL, is_rejection_response
 
 
 class TestIsRejectionText(unittest.TestCase):

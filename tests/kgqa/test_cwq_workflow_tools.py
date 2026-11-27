@@ -77,6 +77,59 @@ class TestTools(unittest.TestCase):
         selected = NumericReranker._select(values, {"operator": "gt", "threshold": "0"}, initial)
         self.assertEqual([item[0] for item in selected], ["A", "B"])
 
+    def test_comparative_enrichment_defers_answer_to_followup(self):
+        class ComparativeLibrary(FakeLibrary):
+            def classify(self, question):
+                return SimpleNamespace(kind="comparative", confidence=1.0)
+
+            def comparison_plan(self, question, kind):
+                return {"chain": ["measurement.rate"], "margin": 0.0,
+                        "operator": "gt", "threshold": "1.5", "confidence": 0.0}
+
+        question = RuntimeQuestion.from_record({
+            "sample_index": 0, "question": "Which country has a rate above 1.5?",
+            "candidates": [{"name": "A", "mids": ["m.a"]}, {"name": "B", "mids": ["m.b"]}],
+            "paths": [
+                {"path": [["topic", "r", "A"]], "tail_mid": "m.a"},
+                {"path": [["topic", "r", "B"]], "tail_mid": "m.b"},
+            ],
+        })
+        kg = FakeKG([{"mid": "m.a", "value": "1.8"}, {"mid": "m.b", "value": "2.0"}])
+        config = WorkflowConfig(operator_confidence=0.8, chain_margin=0.1, comparative_enrichment=True)
+        result = NumericReranker(config, ComparativeLibrary(), kg).run(
+            question, AnswerResult(("A",), False, True))
+        self.assertTrue(result.applied)
+        self.assertEqual(result.reason, "comparative_enrichment")
+        self.assertIsNone(result.answers)
+        self.assertEqual(result.paths[0]["path"][-1][2], "A (rate: 1.8)")
+        self.assertEqual(result.paths[1]["path"][-1][2], "B (rate: 2.0)")
+        self.assertEqual(question.paths[0]["path"][-1][2], "A")
+
+    def test_comparative_symbolic_mode_can_be_restored(self):
+        class ComparativeLibrary(FakeLibrary):
+            def classify(self, question):
+                return SimpleNamespace(kind="comparative", confidence=1.0)
+
+            def comparison_plan(self, question, kind):
+                return {"chain": ["measurement.rate"], "margin": 0.0,
+                        "operator": "gt", "threshold": "1.5", "confidence": 1.0}
+
+        question = RuntimeQuestion.from_record({
+            "sample_index": 0, "question": "Which country has a rate above 1.5?",
+            "candidates": [{"name": "A", "mids": ["m.a"]}, {"name": "B", "mids": ["m.b"]}],
+            "paths": [
+                {"path": [["topic", "r", "A"]], "tail_mid": "m.a"},
+                {"path": [["topic", "r", "B"]], "tail_mid": "m.b"},
+            ],
+        })
+        kg = FakeKG([{"mid": "m.a", "value": "1.8"}, {"mid": "m.b", "value": "2.0"}])
+        config = WorkflowConfig(comparative_enrichment=False)
+        result = NumericReranker(config, ComparativeLibrary(), kg).run(
+            question, AnswerResult(("A",), False, True))
+        self.assertTrue(result.applied)
+        self.assertEqual(result.reason, "symbolic_selection")
+        self.assertEqual(result.answers, ("A",))
+
     def test_top2_fallback_attribute_chain(self):
         class Top2Library(FakeLibrary):
             def comparison_plan(self, question, kind):

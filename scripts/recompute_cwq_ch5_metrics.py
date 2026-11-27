@@ -14,22 +14,8 @@ from kgqa.agent.workflow.sparql_free_predictor import (
     SparqlFreeAttributePredictor,
     extract_operator_without_sparql,
 )
-from kgqa.agent.workflow.tools.comparison import ComparisonSelector, PathFilter
+from kgqa.agent.workflow.tools.comparison import ComparisonSelector, PathFilter, parse_comparable_values
 from kgqa.retrieve.cwq_comparison_condition import extract_threshold
-
-
-def parse_row_values(rows, names, chain, question_text):
-    values = []
-    q_lower = question_text.lower()
-    for row in rows:
-        parsed = EvidenceFormatter.comparable(row.get("value", ""), chain)
-        mid = row.get("mid", "")
-        if parsed and mid in names:
-            name = names[mid]
-            if ("college" in q_lower or "university" in q_lower) and "high school" in name.lower():
-                continue
-            values.append((name, parsed[0], parsed[1], row))
-    return values
 
 
 class OfflineQLeverClient(QLeverClient):
@@ -123,7 +109,7 @@ def main() -> None:
             res = qlever.attributes(list(mid_to_name.keys()), chain)
             if res.status != "ok" or not res.rows:
                 continue
-            values = parse_row_values(res.rows, mid_to_name, chain, q_text)
+            values = parse_comparable_values(res.rows, mid_to_name, chain, q_text)
             if not values or len({v[1] for v in values}) != 1:
                 continue
             

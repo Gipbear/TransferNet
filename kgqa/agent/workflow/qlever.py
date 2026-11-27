@@ -72,7 +72,7 @@ class QLeverClient(KnowledgeSource):
                     headers={"Accept": "text/tab-separated-values", "Content-Type": "application/sparql-query"},
                 )
                 response.raise_for_status()
-                return response.text
+                return response.content.decode("utf-8", errors="replace")
             except requests.RequestException as exc:
                 if attempt >= self.config.max_query_retries:
                     raise

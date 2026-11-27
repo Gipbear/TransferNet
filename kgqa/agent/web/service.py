@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from kgqa.agent.common.prompting import format_chain
+
 # 终版（gatev2）配置：检索三参数 + 校验后处理 run flags。
 # 与 scripts/_sweep_ch5_thresholds.py 的 BASE 保持一致，改动需同步。
 FINAL_RETRIEVAL = {"beam_size": 50, "lambda_val": 0.2, "eta": 1.0}
@@ -18,15 +20,6 @@ FINAL_CHECK_FLAGS = dict(
     mixed_stop_ratio=0.5,
     max_batches=2,
 )
-
-
-def _path_text(triples: list[list[str]]) -> str:
-    if not triples:
-        return ""
-    parts = [triples[0][0]]
-    for head, rel, tail in triples:
-        parts.extend([rel, tail])
-    return " -> ".join(parts)
 
 
 def _group_relations(group_key: str) -> list[str]:
@@ -72,7 +65,7 @@ def paths_to_graph(
             "score": item.get("log_score"),
             "tail": triples[-1][2] if triples else "",
             "triples": triples,
-            "text": _path_text(triples),
+            "text": format_chain(triples),
         })
         for hop, (head, rel, tail) in enumerate(triples):
             ensure_node(head, hop)
@@ -91,7 +84,7 @@ def paths_to_graph(
             "score": item.get("score"),
             "tail": item.get("tail") or (triples[-1][2] if triples else ""),
             "triples": triples,
-            "text": item.get("text") or _path_text(triples),
+            "text": item.get("text") or format_chain(triples),
             "synthetic": item.get("synthetic", False),
         })
         for hop, (head, rel, tail) in enumerate(triples):
@@ -219,7 +212,7 @@ def shape_replay_result(
             "path": kg_path,
             "raw_path": raw_kg_path,
             "tail": name,
-            "text": f"{kg_label}: {_path_text(kg_path)}",
+            "text": f"{kg_label}: {format_chain(kg_path)}",
             "source_key": source_key,
             "source_label": source_label,
             "relations": _group_relations(source_key) if source_key else [],

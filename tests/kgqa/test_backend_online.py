@@ -12,10 +12,10 @@ class TestOnlineBackend(unittest.TestCase):
     def test_online_retrieve_smoke(self):
         from kgqa.retrieve.datasets.registry import get_adapter
         from kgqa.backbone.webqsp import WebQSPScoreProducer
-        from kgqa.retrieve.backends.online import OnlineBackend
+        from kgqa.retrieve.backends import BundleRetriever
 
         adapter = get_adapter("webqsp", input_dir=INPUT_DIR)
-        backend = OnlineBackend(
+        backend = BundleRetriever.from_producer(
             adapter, WebQSPScoreProducer(), ckpt_path=CKPT,
             input_dir=INPUT_DIR, qa_file=QA, split="test",
         )

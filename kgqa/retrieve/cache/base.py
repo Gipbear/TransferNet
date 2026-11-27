@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import torch
 
-from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle, ScoreLoader
+from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle
 
 def load_score_cache(path: str) -> dict:
     """加载并校验统一的 PyTorch 得分缓存。"""

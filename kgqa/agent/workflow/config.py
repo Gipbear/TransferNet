@@ -33,6 +33,7 @@ class WorkflowConfig:
     allow_cascade_rescue: bool = True
     max_paths_per_relation: int = 0
     comparison_enabled: bool = True
+    comparative_enrichment: bool = False
     conjunction_enabled: bool = True
     rescue_enabled: bool = True
     rescue_sliding_enabled: bool = False
@@ -42,10 +43,13 @@ class WorkflowConfig:
     expansion_enabled: bool = False
     expansion_min_answers: int = 2
     expansion_top_groups: int = 1
+    expansion_max_group_tails: int = 100
 
     def __post_init__(self) -> None:
         if self.expansion_min_answers < 1 or self.expansion_top_groups < 1:
             raise ValueError("expansion_min_answers 与 expansion_top_groups 须为正整数")
+        if self.expansion_max_group_tails < 0:
+            raise ValueError("expansion_max_group_tails 须非负，0 表示不限制")
         if self.max_pfit_calls < 1:
             raise ValueError("max_pfit_calls 必须为正整数")
         if self.max_paths != 20:

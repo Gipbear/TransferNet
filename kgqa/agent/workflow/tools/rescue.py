@@ -4,13 +4,15 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from typing import Any
 
 from kgqa.agent.workflow.config import WorkflowConfig
 from kgqa.agent.workflow.evidence import EvidenceFormatter
-from kgqa.agent.workflow.interfaces import GraphScorer, KnowledgeSource, WorkflowTool
+from kgqa.agent.workflow.interfaces import KnowledgeSource, WorkflowTool
 from kgqa.agent.workflow.models import AnswerResult, RuntimeQuestion, ToolOutcome
 from kgqa.agent.workflow.templates import TemplateLibrary
 from kgqa.retrieve.engine import PathCandidate, select_path_candidates
+from kgqa.serving.graph_score import GraphScoreParams
 
 
 @dataclass
@@ -29,7 +31,7 @@ class RescueSearchResult:
 
 class GraphRescuer(WorkflowTool):
     def __init__(self, config: WorkflowConfig, library: TemplateLibrary, kg: KnowledgeSource,
-                 scorer: GraphScorer | None = None, names: dict | None = None) -> None:
+                 scorer: Any = None, names: dict | None = None) -> None:
         self.config, self.library, self.kg, self.scorer = config, library, kg, scorer
         self.names = {}
         self._remember_names(names or {})
@@ -78,7 +80,9 @@ class GraphRescuer(WorkflowTool):
         if self.config.rescue_scorer == "transfernet":
             if self.scorer is None:
                 raise ValueError("transfernet 模式要求新图评分服务")
-            scored = self.scorer.score(question.question, question.topic_mids, sorted(graph.edges), self.config)
+            scored = self.scorer.score(
+                question.question, question.topic_mids, sorted(graph.edges), GraphScoreParams.from_config(self.config),
+            )
             scored.setdefault("score_source", "transfernet")
             paths = scored.get("paths", [])
             scored["gnn_path_n"] = len(paths)

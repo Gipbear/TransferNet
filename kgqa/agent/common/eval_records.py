@@ -11,10 +11,13 @@ from kgqa.core.entity_map import (
 )
 from kgqa.core.answer_metrics import (
     aggregate_metrics,
+    cited_indices_for_answers,
     compute_answer_metrics,
     compute_faithfulness,
     label_golden_indices,
+    llm_produced_answers,
 )
+from kgqa.core.qa_formats import WebQSPQASample
 from .paths import tail_from_path_dict
 
 
@@ -284,3 +287,38 @@ def summarize_checked_batch_records(records: list[dict[str, Any]]) -> dict[str, 
         }
     )
     return summary
+
+
+def sample_from_replay_record(record: dict[str, Any]) -> WebQSPQASample:
+    """从回放轨迹记录还原 WebQSPQASample。"""
+    return WebQSPQASample(
+        question_raw=record.get("question_raw", record.get("question", "")),
+        question=record.get("question", ""),
+        topic_mid=record.get("topic_mid", ""),
+        gold_mids=list(record.get("gold_mids", [])),
+    )
+
+
+def build_replay_eval_record(
+    sample_index: int, sample: WebQSPQASample, result: Any
+) -> dict[str, Any]:
+    """根据回放结果计算答案与忠实度指标并构造完整评测记录。"""
+    answer_metrics = compute_answer_metrics(
+        result.pred_answer_disambiguated_mids, sample.gold_mids
+    )
+    faith = compute_faithfulness(
+        cited_indices=cited_indices_for_answers(
+            set(result.final_accepted_path_indices)
+            | set(result.relation_expanded_path_indices),
+            result.raw_mmr_reason_paths,
+            result.pred_answer_disambiguated_mids,
+        ),
+        golden_indices=label_golden_indices(result.raw_mmr_reason_paths, sample.gold_mids),
+        pred_answers=llm_produced_answers(
+            result.pred_answer_names,
+            result.pred_answer_disambiguated_mids,
+            result.large_answer_expanded_mids,
+        ),
+        path_entities=get_all_path_entities(result.named_mmr_reason_paths),
+    )
+    return build_eval_record(sample_index, sample, result, answer_metrics, faith)

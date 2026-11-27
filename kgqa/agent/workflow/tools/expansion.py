@@ -1,13 +1,15 @@
 """多答案关系组展开工具：基于分类器门控与路径拓扑支撑展开同组实体，杜绝正则词表。"""
 
+import re
 from collections import Counter
-from typing import Any
 
 from kgqa.agent.workflow.config import WorkflowConfig
 from kgqa.agent.workflow.interfaces import KnowledgeSource, WorkflowTool
 from kgqa.agent.workflow.models import AnswerResult, RuntimeQuestion, ToolOutcome
 from kgqa.agent.workflow.templates import TemplateLibrary
 from kgqa.core.answer_metrics import norm_entity
+
+_MID_RE = re.compile(r"^[mg]\.[A-Za-z0-9_]+$")
 
 
 class RelationExpander(WorkflowTool):
@@ -68,10 +70,14 @@ class RelationExpander(WorkflowTool):
             path_steps = path_item.get("path", [])
             if not path_steps:
                 continue
-            tail_mid = path_item.get("tail_mid") or ""
-            canonical = path_item.get("canonical_tail") or ""
             step_tail = path_steps[-1][2] if path_steps else ""
-            tail_name = candidate_mid_to_name.get(tail_mid, "")
+            tail_mid = path_item.get("tail_mid") or step_tail
+            canonical = path_item.get("canonical_tail") or ""
+            tail_name = (
+                candidate_mid_to_name.get(tail_mid, "")
+                or self.names.get(tail_mid, "")
+                or self.names.get(step_tail, "")
+            )
 
             cand_keys = {norm_entity(t) for t in (tail_mid, canonical, step_tail, tail_name) if t}
             if cand_keys & answer_keys:
@@ -82,13 +88,103 @@ class RelationExpander(WorkflowTool):
         top_k = self.config.expansion_top_groups
         return [seq for seq, _ in seq_counts.most_common(top_k)]
 
-    def _collect_expanded_answers(self, question: RuntimeQuestion,
-                                  winning_seqs: list[tuple[str, ...]],
-                                  initial_answers: tuple[str, ...]) -> tuple[str, ...]:
+    def _collect_expanded_answers(
+        self,
+        question: RuntimeQuestion,
+        winning_seqs: list[tuple[str, ...]],
+        initial_answers: tuple[str, ...],
+    ) -> tuple[str, ...]:
         topic_keys = {norm_entity(t) for t in question.topic_mids if norm_entity(t)}
         expanded_answers = list(initial_answers)
         seen_keys = {norm_entity(ans) for ans in initial_answers if norm_entity(ans)}
 
+        # 1. 优先从全 KG 同构尾实体表打捞（未导出该表时为空，自动退化为路径池）
+        group_tails = getattr(question, "group_tails", None) or getattr(self.kg, "group_tails", None)
+        if group_tails and isinstance(group_tails, dict):
+            kg_added = self._expand_from_group_tails(
+                question, winning_seqs, group_tails, seen_keys, topic_keys
+            )
+            expanded_answers.extend(kg_added)
+
+        # 2. 路径池内同构打捞始终执行，与全图结果按名称去重合并
+        paths_added = self._expand_from_paths(question, winning_seqs, seen_keys, topic_keys)
+        expanded_answers.extend(paths_added)
+
+        return tuple(expanded_answers)
+
+    def _expand_from_group_tails(
+        self,
+        question: RuntimeQuestion,
+        winning_seqs: list[tuple[str, ...]],
+        group_tails: dict[str, list[str]],
+        seen_keys: set[str],
+        topic_keys: set[str],
+    ) -> list[str]:
+        candidate_mid_to_name = {
+            m: cand["name"]
+            for cand in question.candidates
+            for m in cand.get("mids", [])
+        }
+        collected_mids: list[str] = []
+        seen_mids: set[str] = set()
+
+        limit = self.config.expansion_max_group_tails
+        for topic in question.topic_mids:
+            for seq in winning_seqs:
+                group_key = "|".join([topic, *seq])
+                tails = group_tails.get(group_key, [])
+                if limit and len(tails) > limit:
+                    continue
+                for mid in tails:
+                    mid_str = str(mid)
+                    mid_key = norm_entity(mid_str)
+                    if not mid_key or mid_key in topic_keys or mid_key in seen_mids:
+                        continue
+                    known_name = self.names.get(mid_str) or candidate_mid_to_name.get(mid_str)
+                    if known_name and norm_entity(known_name) in topic_keys:
+                        continue
+                    seen_mids.add(mid_key)
+                    collected_mids.append(mid_str)
+
+        unresolved = [
+            mid for mid in collected_mids
+            if mid not in self.names and mid not in candidate_mid_to_name
+        ]
+        self._resolve_names(unresolved)
+
+        added_names: list[str] = []
+        for mid in collected_mids:
+            name = self.names.get(mid) or candidate_mid_to_name.get(mid)
+            if not name:
+                continue
+            name = name.strip()
+            name_key = norm_entity(name)
+            if not name_key or name_key in topic_keys or _MID_RE.fullmatch(name):
+                continue
+            if name_key in seen_keys:
+                continue
+            seen_keys.add(name_key)
+            added_names.append(name)
+        return added_names
+
+    def _resolve_names(self, mids: list[str]) -> None:
+        if not mids or not hasattr(self.kg, "labels"):
+            return
+        result = self.kg.labels(mids)
+        for row in getattr(result, "rows", ()) or ():
+            mid = row.get("mid")
+            name = row.get("name")
+            if mid and name:
+                self.names[str(mid)] = str(name).strip()
+
+    def _expand_from_paths(
+        self,
+        question: RuntimeQuestion,
+        winning_seqs: list[tuple[str, ...]],
+        seen_keys: set[str],
+        topic_keys: set[str],
+    ) -> list[str]:
+        paths_added: list[str] = []
         for path_item in question.paths:
             path_steps = path_item.get("path", [])
             if not path_steps:
@@ -101,8 +197,8 @@ class RelationExpander(WorkflowTool):
             if norm_entity(tail_mid) in topic_keys or norm_entity(tail_name) in topic_keys:
                 continue
             key = norm_entity(tail_name)
-            if key and key not in seen_keys:
-                seen_keys.add(key)
-                expanded_answers.append(tail_name)
-
-        return tuple(expanded_answers)
+            if not key or key in seen_keys or _MID_RE.fullmatch(str(tail_name)):
+                continue
+            seen_keys.add(key)
+            paths_added.append(tail_name)
+        return paths_added

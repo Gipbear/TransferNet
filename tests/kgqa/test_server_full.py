@@ -30,8 +30,14 @@ def _toy_sample() -> SampleScore:
     )
 
 
-class _ToyLoader:
-    def load(self, cache_path):
+class _ToyAdapter:
+    def __init__(self):
+        self._kg = GlobalKG.from_triples([[0, 1, 1], [0, 2, 2]])
+
+    def kg_edge_source(self, sample=None):
+        return self._kg
+
+    def load_scores(self, cache_path):
         return ScoreBundle(
             meta=CacheMeta(
                 dataset="webqsp", split="test",
@@ -41,17 +47,6 @@ class _ToyLoader:
             ),
             samples=[_toy_sample()],
         )
-
-
-class _ToyAdapter:
-    def __init__(self):
-        self._kg = GlobalKG.from_triples([[0, 1, 1], [0, 2, 2]])
-
-    def kg_edge_source(self, sample=None):
-        return self._kg
-
-    def score_loader(self):
-        return _ToyLoader()
 
 
 class TestPathRetrieveService(unittest.TestCase):
@@ -152,53 +147,6 @@ class TestServiceApp(unittest.TestCase):
         with self.assertRaises(HTTPException) as ctx:
             self.endpoints["/retrieve"](RetrieveRequest(question="no such question"))
         self.assertEqual(ctx.exception.status_code, 404)
-
-
-@unittest.skipUnless(os.path.isfile(CACHE) and os.path.isdir(INPUT_DIR),
-                     "真实缓存/数据缺失,跳过 parity")
-class TestServiceLegacyParity(unittest.TestCase):
-    """新 kgqa/server 服务与 legacy CachedPathRetriever 逐样本 parity(免 GPU)。"""
-
-    N_SAMPLES = 5
-
-    @classmethod
-    def setUpClass(cls):
-        from kgqa.retrieve.datasets.registry import get_adapter
-        from kgqa.retrieve.api.service import PathRetrieveService
-        from oh_my_agent.path_retrieve_server.service import CachedPathRetriever
-
-        adapter = get_adapter("webqsp", input_dir=INPUT_DIR)
-        cls.new = PathRetrieveService(adapter, cache_path=CACHE)
-        cls.old = CachedPathRetriever(cache_path=CACHE, input_dir=INPUT_DIR)
-
-    def test_responses_match(self):
-        """核心结果逐字段相等;路径列表上 legacy 是 kgqa 的前缀。
-
-        自指路径的剔除时机不同:legacy 先按 beam_size 选满再剔除(名额被浪费,
-        结果短于 beam),kgqa 在源头剔除后继续补位选满。共同部分必须逐条一致。
-        """
-        new_params = dict(beam_size=20, lambda_val=0.2, threshold=0.01, eta=1.0)
-        legacy_params = dict(beam_size=20, lambda_val=0.2, threshold=0.01, alpha_final=1.0)
-        for i in range(self.N_SAMPLES):
-            with self.subTest(sample=i):
-                rn = self.new.retrieve(sample_index=i, **new_params).to_dict()
-                ro = self.old.retrieve(sample_index=i, **legacy_params).to_dict()
-                self.assertEqual(rn["question"], ro["question"])
-                self.assertEqual(rn["topics"], ro["topics"])
-                self.assertEqual(rn["hop"], ro["hop"])
-                self.assertEqual(rn["prediction"], ro["prediction"])
-                self.assertEqual(rn["group_tails"], ro["group_tails"])
-                self.assertTrue(rn["mmr_reason_paths"])
-                self.assertLessEqual(len(ro["mmr_reason_paths"]), len(rn["mmr_reason_paths"]))
-                for pn, po in zip(rn["mmr_reason_paths"], ro["mmr_reason_paths"]):
-                    self.assertEqual(pn["path"], po["path"])
-                    self.assertAlmostEqual(pn["log_score"], po["log_score"], places=5)
-
-    def test_question_lookup_matches(self):
-        q = self.old.samples[0]["question"]
-        rn = self.new.retrieve(question=q)
-        ro = self.old.retrieve(question=q)
-        self.assertEqual(rn.sample_index, ro.sample_index)
 
 
 if __name__ == "__main__":

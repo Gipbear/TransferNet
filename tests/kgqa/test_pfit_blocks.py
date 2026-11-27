@@ -15,7 +15,7 @@ from kgqa.pfit.blocks import (
     build_group_samples,
     grouped_split_indices,
 )
-from kgqa.pfit.build import output_v2_reject
+from kgqa.pfit.labeling import output_v2_reject
 
 REJECTION = output_v2_reject()
 # clean_question 直接用原问题，测试不关心数据集特有的清洗规则
@@ -335,9 +335,12 @@ class TestRunBuildWithBlocks(unittest.TestCase):
 
     def run_build(self, group, name):
         from kgqa.pfit.build import run_build
-        return run_build(dataset="webqsp", input_path=str(self.input_path),
-                         exp_dir=str(self.root / name), fmt="v2", path_format="chain",
-                         entity_repr="mid", block_group=group, seed=17)
+        from kgqa.pfit.contracts import PfitBuildConfig
+        return run_build(PfitBuildConfig(
+            dataset="webqsp", input_path=str(self.input_path),
+            exp_dir=str(self.root / name), fmt="v2", path_format="chain",
+            entity_repr="mid", block_group=group, seed=17,
+        ))
 
     def read(self, path):
         with open(path, encoding="utf-8") as handle:
@@ -366,9 +369,12 @@ class TestRunBuildWithBlocks(unittest.TestCase):
 
     def test_normal_build_has_no_block_group(self):
         from kgqa.pfit.build import run_build
-        out = run_build(dataset="webqsp", input_path=str(self.input_path),
-                        exp_dir=str(self.root / "e"), fmt="v2", path_format="chain",
-                        entity_repr="mid", seed=17)
+        from kgqa.pfit.contracts import PfitBuildConfig
+        out = run_build(PfitBuildConfig(
+            dataset="webqsp", input_path=str(self.input_path),
+            exp_dir=str(self.root / "e"), fmt="v2", path_format="chain",
+            entity_repr="mid", seed=17,
+        ))
         self.assertEqual(len(self.read(out)), 9)
 
 

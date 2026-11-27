@@ -4,7 +4,7 @@ import unittest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from kgqa.agent.common.qa_data import WebQSPQASample
+from kgqa.core.qa_formats import WebQSPQASample
 from kgqa.agent.web.data import QuestionIndex
 from kgqa.agent.web.schema import ReplayIn, RetrieveIn
 from kgqa.agent.web.server import create_app

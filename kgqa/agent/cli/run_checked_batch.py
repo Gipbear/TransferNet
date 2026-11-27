@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from kgqa.agent import CheckedBatchAgent
+from kgqa.agent import CheckedBatchAgent, CheckedBatchConfig
 from kgqa.agent.tools import AnswerWithPathsTool, PathRetrieveTool, RejectedAnswerCheckTool
 
 
@@ -85,9 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         check_tool=check_tool,
         check_tool_after_first=check_tool_after_first,
     )
-    result = agent.run(
-        args.question,
-        args.topic_mid,
+    cfg = CheckedBatchConfig(
         eta=args.eta,
         threshold=args.path_threshold,
         beam_size=args.beam_size,
@@ -100,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         stop_after_no_new_batches=args.stop_after_no_new_batches or None,
         no_all_wrong_after_answer_stop=args.no_all_wrong_after_answer_stop,
     )
+    result = agent.run(args.question, args.topic_mid, cfg)
     print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     return 0
 

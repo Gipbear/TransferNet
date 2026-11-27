@@ -85,11 +85,6 @@ class ScoreBundle:
     samples: list[SampleScore]
 
 
-class ScoreLoader(ABC):
-    @abstractmethod
-    def load(self, cache_path: str) -> ScoreBundle: ...
-
-
 class ScoreProducer(ABC):
     @abstractmethod
     def load_checkpoint(self, ckpt_path: str) -> None: ...

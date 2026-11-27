@@ -7,33 +7,47 @@ from pathlib import Path
 
 import numpy as np
 
-from kgqa.core.answer_metrics import compute_answer_metrics, compute_faithfulness, label_golden_indices
-from kgqa.pfit.eval import aggregate, is_rejection_text
+from kgqa.core.answer_metrics import (
+    aggregate_metrics,
+    compute_answer_metrics,
+    compute_faithfulness,
+    is_rejection_text,
+    label_golden_indices,
+)
 
 
 class WorkflowScorer:
     @staticmethod
     def _align_mid_metrics(metrics: dict, answers: list, paths: list, gold_mids: list[str]) -> None:
         gold_mid_set = {str(m).lower().strip() for m in gold_mids if str(m).strip()}
-        ans_norm_set = {str(a).lower().strip() for a in answers if str(a).strip()}
-        pred_mids = set()
-        for item in paths:
-            c_tail = str(item.get("canonical_tail", "")).lower().strip()
-            t_mid = str(item.get("tail_mid", "")).lower().strip()
-            if c_tail in ans_norm_set or t_mid in ans_norm_set:
-                pred_mids.add(t_mid)
+        answer_keys = [str(a).lower().strip() for a in answers if str(a).strip()]
+        pred_mids: list[str] = []
+        seen: set[str] = set()
+        for answer_key in answer_keys:
+            for item in paths:
+                c_tail = str(item.get("canonical_tail", "")).lower().strip()
+                t_mid = str(item.get("tail_mid", "")).lower().strip()
+                if (c_tail == answer_key or t_mid == answer_key) and t_mid and t_mid not in seen:
+                    seen.add(t_mid)
+                    pred_mids.append(t_mid)
         if not pred_mids:
-            pred_mids = ans_norm_set
-        mid_metrics = compute_answer_metrics(list(pred_mids), list(gold_mid_set))
-        if mid_metrics["hit_any"] > metrics["hit_any"] or mid_metrics["f1"] > metrics["f1"]:
-            for key in ("hit_any", "hit1", "exact_match", "f1", "precision", "recall"):
+            pred_mids = answer_keys
+        mid_metrics = compute_answer_metrics(pred_mids, sorted(gold_mid_set))
+        # hit1 始终取 MID 口径的最大值；否则答案集合扩大抬高文本 F1 后，
+        # 原条件覆盖会失效，丢失名称到 MID 的首位命中。
+        base_hit_any = metrics["hit_any"]
+        metrics["hit1"] = max(metrics["hit1"], mid_metrics["hit1"])
+        metrics["hit_any"] = max(metrics["hit_any"], metrics["hit1"])
+        if mid_metrics["hit_any"] > base_hit_any or mid_metrics["f1"] > metrics["f1"]:
+            for key in ("hit_any", "exact_match", "f1", "precision", "recall"):
                 metrics[key] = max(metrics[key], mid_metrics[key])
             metrics["tp"] = max(metrics.get("tp", 0), mid_metrics["tp"])
             metrics["pred_n"] = mid_metrics["pred_n"]
             metrics["gold_n"] = mid_metrics["gold_n"]
 
     @staticmethod
-    def _metrics(answer: dict, paths: list, gold: list, gold_mids: list[str] | None = None) -> dict:
+    def _metrics(answer: dict, paths: list, gold: list, gold_mids: list[str] | None = None,
+                 llm_answer: dict | None = None) -> dict:
         canonical = deepcopy(paths)
         for item in canonical:
             if item.get("canonical_tail") and item.get("path"):
@@ -42,10 +56,20 @@ class WorkflowScorer:
         metrics = compute_answer_metrics(answer["answers"], gold)
         if gold_mids:
             WorkflowScorer._align_mid_metrics(metrics, answer["answers"], paths, gold_mids)
-        metrics.update(compute_faithfulness(set(answer["cited_indices"]), label_golden_indices(canonical, gold),
-                                           answer["answers"], entities))
+        llm_answer = llm_answer or answer
+        metrics.update(compute_faithfulness(set(llm_answer.get("cited_indices") or ()),
+                                           label_golden_indices(canonical, gold),
+                                           list(llm_answer.get("answers") or []), entities))
         metrics["format_ok"] = answer["format_ok"]
         return metrics
+
+    @staticmethod
+    def _llm_output(record: dict) -> dict:
+        """返回最近一次有效（格式正确且非拒答）的 LLM 输出；没有则回退初答。"""
+        for call in reversed(record.get("call_results") or []):
+            if call.get("format_ok") and not call.get("is_rejection"):
+                return call
+        return record["initial"]
 
     @staticmethod
     def _paired(before: list[dict], after: list[dict]) -> dict:
@@ -64,16 +88,17 @@ class WorkflowScorer:
             gold = labels[index]["golden"]
             gold_mids = labels[index].get("golden_mids")
             initial_paths = record.get("initial_paths", record["question"]["paths"])
-            initial = cls._metrics(record["initial"], initial_paths, gold, gold_mids)
-            final = cls._metrics(record["final"], record["final_paths"], gold, gold_mids)
+            llm_output = cls._llm_output(record)
+            initial = cls._metrics(record["initial"], initial_paths, gold, gold_mids, record["initial"])
+            final = cls._metrics(record["final"], record["final_paths"], gold, gold_mids, llm_output)
             before.append(initial)
             after.append(final)
             groups[record["route"]["kind"]].append((initial, final, record))
-        report = {"overall": aggregate(after), "baseline": aggregate(before),
+        report = {"overall": aggregate_metrics(after), "baseline": aggregate_metrics(before),
                   "paired_hit": cls._paired(before, after), "by_route": {}}
         for kind, rows in groups.items():
             original, final, traces = zip(*rows)
-            report["by_route"][kind] = {"baseline": aggregate(list(original)), "overall": aggregate(list(final)),
+            report["by_route"][kind] = {"baseline": aggregate_metrics(list(original)), "overall": aggregate_metrics(list(final)),
                                         "paired_hit": cls._paired(original, final),
                                         "trigger_n": sum(r["tool"] is not None for r in traces),
                                         "applied_n": sum(r["source"] != "baseline" for r in traces)}
@@ -82,7 +107,8 @@ class WorkflowScorer:
         report["reason_counts"] = dict(Counter(r.get("reason", "") for r in records))
         report["paired_hit_95ci"] = cls._bootstrap(before, after)
         report["scope"] = "同一全量拒答adapter实际初答与最终输出配对；已探索test上的实现验证"
-        report["citation_definition"] = "沿用PFIT引用编号/gold尾匹配，符号答案无LLM引用，非完整语义证明"
+        report["citation_definition"] = ("沿用 PFIT 引用编号/gold 尾匹配；忠实度与引用指标只统计最近一次有效 LLM 输出，"
+                                         "符号补全答案仅进入答案指标")
         return report
 
     @staticmethod

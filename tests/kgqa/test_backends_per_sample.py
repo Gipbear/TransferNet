@@ -26,20 +26,14 @@ def _fake_bundle(n=2):
 
 
 class _RecordingAdapter:
-    """记录 kg_edge_source 收到的 sample；load 返回内存 bundle。"""
+    """记录 kg_edge_source 收到的 sample；load_scores 返回内存 bundle。"""
 
     def __init__(self, bundle):
         self._bundle = bundle
         self.calls = []
 
-    def score_loader(self):
-        outer = self
-
-        class _Loader:
-            def load(self, path):
-                return outer._bundle
-
-        return _Loader()
+    def load_scores(self, path):
+        return self._bundle
 
     def kg_edge_source(self, sample=None):
         self.calls.append(sample)
@@ -56,40 +50,41 @@ class _FakeProducer:
 
 class TestOfflinePerSample(unittest.TestCase):
     def test_each_sample_gets_own_edge_source(self):
-        from kgqa.retrieve.backends.offline import OfflineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         bundle = _fake_bundle()
         adapter = _RecordingAdapter(bundle)
-        backend = OfflineBackend(adapter, cache_path="unused")
+        retriever = BundleRetriever.from_cache(adapter, cache_path="unused")
         # 旧实现在 __init__ 里就调 kg_edge_source()（无 sample）——新实现不应有该调用
         self.assertEqual(adapter.calls, [])
-        with mock.patch("kgqa.retrieve.backends.offline.engine.retrieve_one") as m:
+        with mock.patch("kgqa.retrieve.backends.base.engine.retrieve_one") as m:
             m.return_value = "r"
-            backend.retrieve_all()
+            retriever.retrieve_all()
         self.assertEqual(adapter.calls, bundle.samples)
         got = [c.args[1] for c in m.call_args_list]
         self.assertEqual(got, ["kg-for-0", "kg-for-1"])
 
     def test_retrieve_single_passes_sample(self):
-        from kgqa.retrieve.backends.offline import OfflineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         bundle = _fake_bundle()
         adapter = _RecordingAdapter(bundle)
-        backend = OfflineBackend(adapter, cache_path="unused")
-        with mock.patch("kgqa.retrieve.backends.offline.engine.retrieve_one") as m:
+        retriever = BundleRetriever.from_cache(adapter, cache_path="unused")
+        with mock.patch("kgqa.retrieve.backends.base.engine.retrieve_one") as m:
             m.return_value = "r"
-            backend.retrieve(1)
+            retriever.retrieve(1)
         self.assertEqual(adapter.calls, [bundle.samples[1]])
 
 
 class TestOnlinePerSample(unittest.TestCase):
     def test_each_sample_gets_own_edge_source(self):
-        from kgqa.retrieve.backends.online import OnlineBackend
+        from kgqa.retrieve.backends import BundleRetriever
         adapter = _RecordingAdapter(_fake_bundle())
-        backend = OnlineBackend(adapter, _FakeProducer(), ckpt_path="x",
-                                input_dir="d", qa_file="q")
+        retriever = BundleRetriever.from_producer(
+            adapter, _FakeProducer(), ckpt_path="x", input_dir="d", qa_file="q"
+        )
         self.assertEqual(adapter.calls, [])
-        with mock.patch("kgqa.retrieve.backends.online.engine.retrieve_one") as m:
+        with mock.patch("kgqa.retrieve.backends.base.engine.retrieve_one") as m:
             m.return_value = "r"
-            backend.retrieve_all()
+            retriever.retrieve_all()
         self.assertEqual([getattr(s, "sample_index", None) for s in adapter.calls], [0, 1])
         got = [c.args[1] for c in m.call_args_list]
         self.assertEqual(got, ["kg-for-0", "kg-for-1"])

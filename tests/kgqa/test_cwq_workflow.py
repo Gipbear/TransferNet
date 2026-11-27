@@ -108,6 +108,16 @@ class TestWorkflow(unittest.TestCase):
         self.assertEqual(record.final.answers, ("tool_answer",))
         self.assertEqual(len(answerer.calls), 1)
 
+    def test_comparative_enrichment_prioritizes_initial_answers(self):
+        self.tool.outcome = ToolOutcome(True, "comparative_enrichment",
+                                        paths=({"path": [["a", "r", "b"]]},))
+        answerer = FakeAnswerer(self.initial, AnswerResult(("new", "original"), False, True))
+        workflow = MasterQAWorkflow(
+            WorkflowConfig(), answerer, FakeRouter("comparative"), self.tool, self.tool, self.tool
+        )
+        record = workflow.answer(self.question)
+        self.assertEqual(record.final.answers, ("original", "new"))
+
     def test_budget_exhaustion_keeps_initial(self):
         self.tool.outcome = ToolOutcome(True, "numeric_match", paths=({"path": [["a", "r", "b"]]},))
         workflow, answerer = self.workflow("conjunction", config=WorkflowConfig(max_pfit_calls=1))

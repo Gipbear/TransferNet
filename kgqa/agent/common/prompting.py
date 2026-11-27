@@ -18,7 +18,7 @@ SYSTEM_PROMPT_V2_NAME = (
 
 
 def format_chain(path_edges: list) -> str:
-    """Serialize path edges as a plain chain."""
+    """将三元组路径序列化为 `->` 文本链。"""
     if not path_edges:
         return ""
     parts = [path_edges[0][0]]

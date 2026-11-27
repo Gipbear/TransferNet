@@ -133,7 +133,7 @@ class PathRetrieveService:
         self.adapter = adapter
         self.cache_path = str(Path(cache_path))
         self.prediction_threshold = float(prediction_threshold)
-        self.bundle = adapter.score_loader().load(self.cache_path)
+        self.bundle = adapter.load_scores(self.cache_path)
         self.samples = self.bundle.samples
         self.id2ent = self.bundle.meta.id2ent
         self.id2rel = self.bundle.meta.id2rel

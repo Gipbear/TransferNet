@@ -16,8 +16,7 @@ from tqdm import tqdm
 from utils.misc import batch_device, invert_dict
 from CompWebQ.data import DataLoader
 from CompWebQ.model import TransferNet
-from kgqa.backbone.base import ScoreProducer
-from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle
+from kgqa.core.contracts import CacheMeta, SampleScore, ScoreBundle, ScoreProducer
 
 
 def _read_vocab(path: str) -> dict[str, int]:

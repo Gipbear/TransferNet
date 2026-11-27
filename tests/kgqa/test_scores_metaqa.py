@@ -4,7 +4,7 @@ import unittest
 
 import torch
 
-from kgqa.retrieve.cache.metaqa import MetaQAScoreLoader
+from kgqa.retrieve.datasets.metaqa import MetaQAAdapter
 
 
 class TestMetaQAScoreLoader(unittest.TestCase):
@@ -36,7 +36,7 @@ class TestMetaQAScoreLoader(unittest.TestCase):
     def test_load_restores_hop(self):
         path = self._write_cache()
         try:
-            bundle = MetaQAScoreLoader().load(path)
+            bundle = MetaQAAdapter().load_scores(path)
         finally:
             os.unlink(path)
         self.assertEqual(bundle.meta.dataset, "MetaQA")

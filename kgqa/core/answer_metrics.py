@@ -1,8 +1,27 @@
 """跨检索评测与 agent 共用的答案和忠实度指标。"""
 from __future__ import annotations
 
+import re
 
 REJECTION_SENTINEL = "(none)"
+
+# 模型实际写出的拒答表达。必须完整匹配——前缀匹配会把 Navy Blue 等真实实体误判为拒答。
+_REJECTION_FORMS = frozenset({
+    "none", "no answer", "no answer provided", "no answer found",
+    "no answer available", "not available", "not found", "null", "nil",
+    "n/a", "na", "unknown", "unanswerable", "empty",
+    "cannot answer", "can't answer", "cant answer", "unable to answer",
+})
+
+_REJECT_STRIP_RE = re.compile(r"^[\s\"'(\[]+|[\s\"')\].!。]+$")
+
+
+def is_rejection_text(text: str) -> bool:
+    """判断单条答案是否为拒答表达（完整匹配，容忍外层括号/引号/句末标点）。"""
+    stripped = _REJECT_STRIP_RE.sub("", (text or "").strip())
+    if not stripped:
+        return False
+    return stripped.lower() in _REJECTION_FORMS
 
 
 def norm_entity(value: str) -> str:
@@ -82,7 +101,7 @@ def compute_faithfulness(
     citation_accuracy = len(cited_indices & golden_indices) / len(cited_indices) if cited_indices else 0.0
     citation_recall = len(cited_indices & golden_indices) / len(golden_indices) if golden_indices else 0.0
     effective_answers = [
-        answer for answer in pred_answers if norm_entity(answer) != norm_entity(REJECTION_SENTINEL)
+        answer for answer in pred_answers if not is_rejection_text(answer)
     ]
     if effective_answers:
         hallucinated_entities = [
