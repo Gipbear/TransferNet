@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "webqsp",
+  "config_id": "beam10_v1",
+  "note": "WebQSP beam10 训练档：验证「在小路径预算上重训能否补回 Micro-F1/EM」。唯一变量是检索预算（beam10 vs beam20），build/eval args 与 webqsp_v2.json 主实验逐项对齐；本组不参与正式主实验矩阵，结论只作补充对照。",
+  "experiments": [
+    {
+      "id": "beam10主实验",
+      "group": "beam10",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "candidates/beam10_lambda02_eta1/train.jsonl",
+      "test_file": "candidates/beam10_lambda02_eta1/test.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    },
+    {
+      "id": "beam10零样本",
+      "group": "beam10",
+      "mode": "eval_only",
+      "seeds": [
+        17
+      ],
+      "test_file": "candidates/beam10_lambda02_eta1/test.jsonl",
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    }
+  ]
+}

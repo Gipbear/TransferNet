@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "cwq",
+  "config_id": "model_fusion_v1",
+  "note": "CWQ 多模型融合探路：为第四章的答案共识复现准备异源基座 adapter。上游为第三章 rog_transfernet_v1（beam=20，PathHit@20=73.61），训练/评测配置与 cwq_beam20_v1.json 的「本域微调_拒答」逐项对齐（build 带 --include_rejection 共 6000 条、评测完整 3531 条测试集），唯一变量是基座模型。参照 WebQSP 的 transfernet_v2 模型对比批次（experiments/configs/ch4/webqsp_qwen35_2b_v1.json 等）：Qwen3.5 系列按 Unsloth 建议用 16-bit LoRA 并跳过视觉塔，Mistral 沿用 4-bit QLoRA。目的不是刷新单模型指标，而是测「不同基座在 CWQ 上的错误是否互补」——WebQSP 上三模型整组答案共识相对最强单模型 Hit@1 +0.57 / EM +1.46，但 CWQ 单模型 Hit@1 仅 56.67%，失败集中在「检索到却未引用正确路径」这一输入层面的共性问题，融合增益是否成立需实测。 **显存口径修正（2026-09-16）**：Qwen/Mistral 系一律用 batch1/ga32——`data/analysis/20260906_1452__ch4_model_vram` 实测 Qwen3.5-0.8B 在 batch1/seq1280 下训练峰值仅 2.66GiB，而 batch4 会把 WSL2 上的 nvidia-smi 顶到 ~14.5GiB；4B 在 batch4 下几乎必 OOM。Qwen3.5-0.8B 那一组因已按 batch4 跑完训练（等效批同为 32，梯度等价）未回改。",
+  "experiments": [
+    {
+      "id": "Qwen3.5-0.8B_拒答",
+      "group": "多模型融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--model",
+        "unsloth/Qwen3.5-0.8B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "4",
+        "--grad_accum",
+        "8"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-0.8B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    },
+    {
+      "id": "Qwen3.5-2B_拒答",
+      "group": "多模型融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--model",
+        "unsloth/Qwen3.5-2B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-2B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    },
+    {
+      "id": "Qwen3.5-4B_拒答",
+      "group": "多模型融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    },
+    {
+      "id": "Qwen3.5-4B_拒答_bs1",
+      "group": "多模型融合重试备份",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "note": "Qwen3.5-4B 的重试备份。原本是 batch4 的降级变体，2026-09-16 显存口径修正后主变体已统一为 batch1/ga32，两者参数现已相同——此条仅作「主变体失败时原样重跑一次」的保险，应对偶发 OOM 或中断。正常路径下不应产出；若它产出了而主变体没有，说明是重试救回来的，分析时按同一模型处理即可。",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    },
+    {
+      "id": "Mistral-7B_拒答",
+      "group": "多模型融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit"
+      ]
+    }
+  ]
+}

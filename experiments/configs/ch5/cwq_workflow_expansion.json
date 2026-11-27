@@ -30,6 +30,7 @@
     "allow_template_fallback": true,
     "allow_cascade_rescue": true,
     "comparison_enabled": true,
+    "comparative_enrichment": true,
     "conjunction_enabled": true,
     "rescue_enabled": true,
     "rescue_sliding_enabled": true,
@@ -38,7 +39,8 @@
     "rescue_max_windows": 5,
     "expansion_enabled": true,
     "expansion_min_answers": 2,
-    "expansion_top_groups": 1
+    "expansion_top_groups": 1,
+    "expansion_max_group_tails": 150
   },
   "runs": {
     "smoke": [

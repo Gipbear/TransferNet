@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 417.718125 1338.8000000000002" width="417.718125" height="1338.8000000000002" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="stage3" data-label="Ch3：评分缓存与路径检索">
+  <rect x="63.897249999999964" y="40" width="298.76899999999995" height="478.5" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="63.897249999999964" y="40" width="298.76899999999995" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="75.89724999999996" y="54" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">Ch3：评分缓存与路径检索</text>
+</g>
+<g class="subgraph" data-id="stage4" data-label="Ch4：路径监督微调">
+  <rect x="208.920125" y="578.5" width="168.798" height="379.6" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="208.920125" y="578.5" width="168.798" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="220.920125" y="592.5" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">Ch4：路径监督微调</text>
+</g>
+<g class="subgraph" data-id="stage5" data-label="Ch5：渐进验证推理与工作流">
+  <rect x="40" y="1018.1" width="336.56" height="280.70000000000005" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="40" y="1018.1" width="336.56" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="52" y="1032.1" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">Ch5：渐进验证推理与工作流</text>
+</g>
+<polyline class="edge" data-from="ret_jsonl" data-to="pbuild" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="265.0225,502.5 265.02250000000004,560.5 293.319125,560.5 293.319125,622.5" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pt" data-to="srv_ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="224.582,318.70000000000005 224.582,342.70000000000005 141.442,342.70000000000005 141.442,1062.1" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adapter" data-to="srv_llm" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="293.319125,942.1 293.319125,1000.1 307.722,1000.1 307.722,1062.1" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="raw" data-to="dump" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="298.27424999999994,134.9 298.27424999999994,158.9 224.58199999999997,158.9 224.58199999999997,182.9" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ckpt" data-to="dump" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="150.88974999999996,134.9 150.88974999999996,158.9 224.58199999999997,158.9 224.58199999999997,182.9" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dump" data-to="pt" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="224.582,219.8 224.582,267.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pt" data-to="ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="224.582,318.70000000000005 224.582,342.70000000000005 265.0225,342.70000000000005 265.0225,366.70000000000005" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ret" data-to="ret_jsonl" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="265.0225,403.6 265.0225,451.6" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pbuild" data-to="sft" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="293.319125,659.4 293.319125,707.4" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="sft" data-to="ptrain" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="293.319125,758.3 293.319125,806.3" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ptrain" data-to="adapter" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="293.319125,843.2 293.319125,891.2" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="srv_ret" data-to="ch5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="141.442,1099 141.442,1123 224.582,1123 224.582,1147" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="srv_llm" data-to="ch5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="307.722,1099 307.722,1123 224.582,1123 224.582,1147" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ch5" data-to="ch5_out" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="224.582,1183.9 224.582,1231.9" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="raw" data-label="QA 与 KG" data-shape="cylinder">
+  <rect x="249.88224999999997" y="91" width="96.78399999999999" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="249.88224999999997" y1="91" x2="249.88224999999997" y2="127.9" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="346.66625" y1="91" x2="346.66625" y2="127.9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="298.27424999999994" cy="127.9" rx="48.391999999999996" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="298.27424999999994" cy="91" rx="48.391999999999996" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="298.27424999999994" y="109.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">QA 与 KG</text>
+</g>
+<g class="node" data-id="dump" data-label="dump_scores CLI" data-shape="rectangle">
+  <rect x="151.36649999999997" y="182.9" width="146.43099999999998" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="224.58199999999997" y="201.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">dump_scores CLI</text>
+</g>
+<g class="node" data-id="ckpt" data-label="TransferNet ckpt" data-shape="cylinder">
+  <rect x="79.89724999999996" y="91" width="141.985" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="79.89724999999996" y1="91" x2="79.89724999999996" y2="127.9" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="221.88224999999997" y1="91" x2="221.88224999999997" y2="127.9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="150.88974999999996" cy="127.9" rx="70.9925" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="150.88974999999996" cy="91" rx="70.9925" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="150.88974999999996" y="109.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">TransferNet ckpt</text>
+</g>
+<g class="node" data-id="pt" data-label="Score Cache .pt" data-shape="cylinder">
+  <rect x="156.92399999999998" y="274.8" width="135.316" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="156.92399999999998" y1="274.8" x2="156.92399999999998" y2="311.70000000000005" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="292.24" y1="274.8" x2="292.24" y2="311.70000000000005" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="224.582" cy="311.70000000000005" rx="67.658" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="224.582" cy="274.8" rx="67.658" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="224.582" y="293.25" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">Score Cache .pt</text>
+</g>
+<g class="node" data-id="ret" data-label="BundleRetriever" data-shape="rectangle">
+  <rect x="195.14149999999998" y="366.70000000000005" width="139.762" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="265.0225" y="385.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">BundleRetriever</text>
+</g>
+<g class="node" data-id="ret_jsonl" data-label="检索结果 .jsonl" data-shape="cylinder">
+  <rect x="197.73499999999996" y="458.6" width="134.57500000000002" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="197.73499999999996" y1="458.6" x2="197.73499999999996" y2="495.5" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="332.30999999999995" y1="458.6" x2="332.30999999999995" y2="495.5" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="265.0225" cy="495.5" rx="67.28750000000001" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="265.0225" cy="458.6" rx="67.28750000000001" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="265.0225" y="477.05" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">检索结果 .jsonl</text>
+</g>
+<g class="node" data-id="pbuild" data-label="kgqa.pfit.build" data-shape="rectangle">
+  <rect x="232.330125" y="622.5" width="121.97800000000001" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="293.319125" y="640.95" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">kgqa.pfit.build</text>
+</g>
+<g class="node" data-id="sft" data-label="sft_train.jsonl" data-shape="cylinder">
+  <rect x="233.071125" y="714.4" width="120.49600000000001" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="233.071125" y1="714.4" x2="233.071125" y2="751.3" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="353.56712500000003" y1="714.4" x2="353.56712500000003" y2="751.3" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="293.319125" cy="751.3" rx="60.248000000000005" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="293.319125" cy="714.4" rx="60.248000000000005" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="293.319125" y="732.85" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">sft_train.jsonl</text>
+</g>
+<g class="node" data-id="ptrain" data-label="kgqa.pfit.train" data-shape="rectangle">
+  <rect x="233.071125" y="806.3" width="120.49600000000002" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="293.319125" y="824.75" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">kgqa.pfit.train</text>
+</g>
+<g class="node" data-id="adapter" data-label="QLoRA adapter/" data-shape="cylinder">
+  <rect x="224.920125" y="898.2" width="136.798" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="224.920125" y1="898.2" x2="224.920125" y2="935.1" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="361.718125" y1="898.2" x2="361.718125" y2="935.1" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="293.319125" cy="935.1" rx="68.399" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="293.319125" cy="898.2" rx="68.399" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="293.319125" y="916.6500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">QLoRA adapter/</text>
+</g>
+<g class="node" data-id="srv_ret" data-label="path_retrieve_server" data-shape="rectangle">
+  <rect x="56" y="1062.1" width="170.884" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="141.442" y="1080.55" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">path_retrieve_server</text>
+</g>
+<g class="node" data-id="ch5" data-label="CheckedBatchAgent / Workflow" data-shape="rectangle">
+  <rect x="111.72300000000001" y="1147" width="225.71799999999996" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="224.582" y="1165.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">CheckedBatchAgent / Workflow</text>
+</g>
+<g class="node" data-id="srv_llm" data-label="llm_server" data-shape="rectangle">
+  <rect x="254.884" y="1062.1" width="105.67599999999999" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="307.722" y="1080.55" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">llm_server</text>
+</g>
+<g class="node" data-id="ch5_out" data-label="eval / predictions .jsonl" data-shape="cylinder">
+  <rect x="136.917" y="1238.9" width="175.32999999999998" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="136.917" y1="1238.9" x2="136.917" y2="1275.8000000000002" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="312.24699999999996" y1="1238.9" x2="312.24699999999996" y2="1275.8000000000002" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="224.582" cy="1275.8000000000002" rx="87.66499999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="224.582" cy="1238.9" rx="87.66499999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="224.582" y="1257.3500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">eval / predictions .jsonl</text>
+</g>
+</svg>

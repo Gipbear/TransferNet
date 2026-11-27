@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant Exp as experiments.ch4.run
+  participant Build as kgqa.pfit.build
+  participant Train as kgqa.pfit.train
+  participant Eval as kgqa.pfit.eval
+  Exp->>Build: python -m kgqa.pfit.build (PfitBuildConfig)
+  Build-->>Exp: sft_train.jsonl + manifest.json
+  Exp->>Train: python -m kgqa.pfit.train (exp_dir)
+  Train-->>Exp: adapter/ + train_manifest.json
+  Exp->>Eval: python -m kgqa.pfit.eval (PfitEvalConfig)
+  Eval-->>Exp: eval_predictions.jsonl + eval_metrics.json

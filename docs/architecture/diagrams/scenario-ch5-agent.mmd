@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant CLI as eval_checked_batch / run_workflow
+  participant Agent as CheckedBatchAgent
+  participant RetSrv as path_retrieve_server
+  participant LLMSrv as llm_server
+  participant WF as MasterQAWorkflow
+  CLI->>Agent: run(question, topic_mid, CheckedBatchConfig)
+  Agent->>RetSrv: POST /retrieve (beam_size, lambda_val, eta)
+  RetSrv-->>Agent: mmr_reason_paths + group_tails
+  loop 逐批答题与拒绝检查
+    Agent->>LLMSrv: POST /generate (AnswerWithPathsTool)
+    LLMSrv-->>Agent: 候选答案与引用路径
+    Agent->>LLMSrv: POST /generate (RejectedAnswerCheckTool)
+    LLMSrv-->>Agent: 通过或拒绝判定
+  end
+  Agent-->>CLI: CheckedBatchAgentResult
+  CLI->>WF: answer(RuntimeQuestion) [CWQ三路工作流]
+  WF-->>CLI: WorkflowRecord

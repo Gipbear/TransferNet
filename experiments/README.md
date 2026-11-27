@@ -348,8 +348,13 @@ python -m experiments.ch4.run --dataset cwq \
 python -m kgqa.agent.cli.prepare_workflow \
   --retrieval data/output/kgqa/ch3_retrieval/cwq/transfernet/confirmed_profiles/rog_transfernet_v1/test.jsonl \
   --train data/resources/CWQ/origin/ComplexWebQuestions_train.json \
+  --cache data/output/CWQ/score_cache/cwq_test_full.pt \
   --output data/analysis/20261009_0131__cwq_workflow_implementation/prepared
 ```
+
+`--cache` 可选：提供后按 Ch5 服务端同一 `group_tails_from_path` 口径导出全图关系组尾实体
+（最后一跳按 `e_score >= 0.9` 过滤），供 `RelationExpander` 做全图打捞；不提供时运行时输入
+不含该字段，展开自动退回候选路径池。
 
 启动一次常驻 LLM 服务，model/adapter 必须与配置一致。服务已经运行时复用 HTTP，不重新加载模型。
 另启动 CPU 图评分服务；固定 checkpoint 的神经推理步数为 2，3—4 跳训练模板不改变模型步数：

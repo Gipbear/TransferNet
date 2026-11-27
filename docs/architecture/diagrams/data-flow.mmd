@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph stage3["Ch3：评分缓存与路径检索"]
+    raw[("QA 与 KG")] --> dump["dump_scores CLI"]
+    ckpt[("TransferNet ckpt")] --> dump
+    dump --> pt[("Score Cache .pt")]
+    pt --> ret["BundleRetriever"]
+    ret --> ret_jsonl[("检索结果 .jsonl")]
+  end
+  subgraph stage4["Ch4：路径监督微调"]
+    pbuild["kgqa.pfit.build"] --> sft[("sft_train.jsonl")]
+    sft --> ptrain["kgqa.pfit.train"]
+    ptrain --> adapter[("QLoRA adapter/")]
+  end
+  subgraph stage5["Ch5：渐进验证推理与工作流"]
+    srv_ret["path_retrieve_server"] --> ch5["CheckedBatchAgent / Workflow"]
+    srv_llm["llm_server"] --> ch5
+    ch5 --> ch5_out[("eval / predictions .jsonl")]
+  end
+  ret_jsonl --> pbuild
+  pt --> srv_ret
+  adapter --> srv_llm

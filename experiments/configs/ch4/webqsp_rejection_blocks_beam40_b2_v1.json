@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "webqsp",
+  "config_id": "rejection_blocks_beam40_b2_v1",
+  "note": "P2 追加臂 B2：把 B 组的训练步数从 178 放到 340，检验问答损失是否来自「稀释」而不是「后段路径」。依据见 data/analysis/20260927_0035__holiday_plan/README.md：B 与 C 的额外样本量与回答/拒答占比逐项相同，但 C 的额外样本零新信息（全部从第一块构造），C 同样掉了 −2.47pt Hit@1，与 B 的 −2.28pt 区间重合 ⇒ 损失归因于「建集翻倍、步数不变」导致原样本重复次数减半（A 2.0 epoch → B/C 1.04 epoch），而非后段路径本身。本臂只改步数：A train=2846（178 步 = 2.0 epoch）、B train=5452，所以 340 步 = 5452/4/8 × 2 恰好让原样本也训满 2 遍。判据：若 B2 的问答指标回到 A 的水平而拒答仍保有 B 的增益，则 P2 从「半个正结果」变成干净的正结果；若 B2 仍掉，则说明代价与稀释无关。",
+  "experiments": [
+    {
+      "id": "B2_排名分块_2ep",
+      "group": "分段拒答",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "candidates/beam40_lambda02_eta1/train.jsonl",
+      "test_file": "candidates/beam20_lambda02_eta1/test.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--block_group",
+        "blocks",
+        "--block_size",
+        "20"
+      ],
+      "train_args": [
+        "--group_split",
+        "--max_steps",
+        "340"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    }
+  ]
+}

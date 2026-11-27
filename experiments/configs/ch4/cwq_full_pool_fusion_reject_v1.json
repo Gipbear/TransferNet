@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "cwq",
+  "config_id": "rog_transfernet_v1",
+  "note": "CWQ 全量池三强融合（P3 第 3 步，拒答版）。**仅当第 2 步判据通过（全量无拒答三强共识 > 8B 单模型 59.13）才跑**，否则记负结果并省下约 25h。与无拒答版的唯一差别是 build 带 --include_rejection（27631 条 = 21146 回答 + 6485 拒答，1ep）；Llama3.1-8B 已有 `全量拒答_1ep`（Hit 61.85 / Hit@1 59.08 / 拒答 F1 82.69，误拒 20 题），本配置补 Mistral-7B 与 Qwen3.5-4B 两档。训练超参与无拒答版逐项相同，唯一变量是拒答样本。",
+  "experiments": [
+    {
+      "id": "Mistral-7B_全量拒答",
+      "group": "全量池融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "../../full_train_27631/train_full.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--epochs",
+        "1",
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit"
+      ]
+    },
+    {
+      "id": "Qwen3.5-4B_全量拒答",
+      "group": "全量池融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "../../full_train_27631/train_full.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--include_rejection"
+      ],
+      "train_args": [
+        "--epochs",
+        "1",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    }
+  ]
+}

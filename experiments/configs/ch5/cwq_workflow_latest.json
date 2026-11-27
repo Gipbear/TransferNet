@@ -30,6 +30,7 @@
     "allow_template_fallback": true,
     "allow_cascade_rescue": true,
     "comparison_enabled": true,
+    "comparative_enrichment": true,
     "conjunction_enabled": true,
     "rescue_enabled": true,
     "rescue_sliding_enabled": true,

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "cwq",
+  "config_id": "rog_transfernet_v1",
+  "note": "CWQ 全量池三强融合（P3 第 1 步，无拒答版）。背景：现有三强融合（CWQ +0.76 / WebQSP +0.57）建在 6000 题子集上，而全量池单模型高约 2.4pt（非拒答 59.13 vs 子集 55.68），融合增益能否外推到全量档需要实测。本配置只补 Mistral-7B 与 Qwen3.5-4B 的全量无拒答两档；Llama3.1-8B 已有 `全量无拒答_1ep`（21146 条、1ep，hit1 59.13）。上游 `full_train_27631/train_full.jsonl`（27631 条），build 不带 --include_rejection ⇒ 21146 条；训练超参与子集档逐项对齐（唯一变量是训练池规模与基座）：Qwen3.5-4B 按 Unsloth 建议 16-bit LoRA 并跳过视觉塔，Mistral 沿用 4-bit QLoRA，两者 batch1/ga32 与 8B 的 batch4/ga8 等效批同为 32。判据：三强池共识 vs 8B 全量无拒答 59.13 是否仍为正；为正方进拒答版（否则省约 25h）。",
+  "experiments": [
+    {
+      "id": "Mistral-7B_全量无拒答",
+      "group": "全量池融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "../../full_train_27631/train_full.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ],
+      "train_args": [
+        "--epochs",
+        "1",
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/mistral-7b-instruct-v0.3-bnb-4bit"
+      ]
+    },
+    {
+      "id": "Qwen3.5-4B_全量无拒答",
+      "group": "全量池融合",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "../../full_train_27631/train_full.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ],
+      "train_args": [
+        "--epochs",
+        "1",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only",
+        "--batch_size",
+        "1",
+        "--grad_accum",
+        "32"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--model",
+        "unsloth/Qwen3.5-4B",
+        "--model_precision",
+        "16bit",
+        "--text_only"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672.962 360" width="672.962" height="360" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="#47474a" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="Exp" x1="107.737" y1="70" x2="107.737" y2="330" stroke="#939395" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Build" x1="282.46299999999997" y1="70" x2="282.46299999999997" y2="330" stroke="#939395" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Train" x1="435.7" y1="70" x2="435.7" y2="330" stroke="#939395" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Eval" x1="587.455" y1="70" x2="587.455" y2="330" stroke="#939395" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="Exp" data-to="Build" data-label="python -m kgqa.pfit.build (PfitBuildConfig)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="107.737" y1="90" x2="282.46299999999997" y2="90" stroke="#939395" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="195.09999999999997" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">python -m kgqa.pfit.build (PfitBuildConfig)</text>
+</g>
+<g class="message" data-from="Build" data-to="Exp" data-label="sft_train.jsonl + manifest.json" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="282.46299999999997" y1="130" x2="107.737" y2="130" stroke="#939395" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="195.09999999999997" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">sft_train.jsonl + manifest.json</text>
+</g>
+<g class="message" data-from="Exp" data-to="Train" data-label="python -m kgqa.pfit.train (exp_dir)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="107.737" y1="170" x2="435.7" y2="170" stroke="#939395" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="271.7185" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">python -m kgqa.pfit.train (exp_dir)</text>
+</g>
+<g class="message" data-from="Train" data-to="Exp" data-label="adapter/ + train_manifest.json" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="435.7" y1="210" x2="107.737" y2="210" stroke="#939395" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="271.7185" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">adapter/ + train_manifest.json</text>
+</g>
+<g class="message" data-from="Exp" data-to="Eval" data-label="python -m kgqa.pfit.eval (PfitEvalConfig)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="107.737" y1="250" x2="587.455" y2="250" stroke="#939395" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="347.596" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">python -m kgqa.pfit.eval (PfitEvalConfig)</text>
+</g>
+<g class="message" data-from="Eval" data-to="Exp" data-label="eval_predictions.jsonl + eval_metrics.json" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="587.455" y1="290" x2="107.737" y2="290" stroke="#939395" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="347.596" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="#52525B" dy="3.8499999999999996">eval_predictions.jsonl + eval_metrics.json</text>
+</g>
+<g class="actor" data-id="Exp" data-label="experiments.ch4.run" data-type="participant">
+  <rect x="30" y="30" width="155.474" height="40" rx="4" ry="4" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="1" />
+  <text x="107.737" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#27272A" dy="4.55">experiments.ch4.run</text>
+</g>
+<g class="actor" data-id="Build" data-label="kgqa.pfit.build" data-type="participant">
+  <rect x="225.47399999999996" y="30" width="113.97800000000001" height="40" rx="4" ry="4" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="1" />
+  <text x="282.46299999999997" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#27272A" dy="4.55">kgqa.pfit.build</text>
+</g>
+<g class="actor" data-id="Train" data-label="kgqa.pfit.train" data-type="participant">
+  <rect x="379.452" y="30" width="112.49600000000002" height="40" rx="4" ry="4" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="1" />
+  <text x="435.7" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#27272A" dy="4.55">kgqa.pfit.train</text>
+</g>
+<g class="actor" data-id="Eval" data-label="kgqa.pfit.eval" data-type="participant">
+  <rect x="531.9480000000001" y="30" width="111.01400000000001" height="40" rx="4" ry="4" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="1" />
+  <text x="587.455" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#27272A" dy="4.55">kgqa.pfit.eval</text>
+</g>
+</svg>

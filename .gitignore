@@ -21,3 +21,5 @@ MetaQA_KB/predict_result*.jsonl
 defense_ppt/
 .playwright-mcp
 .omo
+*.drawio.png
+scratch/

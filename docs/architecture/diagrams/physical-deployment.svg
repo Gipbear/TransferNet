@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1029.8366666666666 441.6" width="1029.8366666666666" height="441.6" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="host" data-label="WSL / Linux 本地工作站 (Conda: qwen35_unsloth)">
+  <rect x="99.97316666666666" y="40" width="879.86" height="149.8" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="99.97316666666666" y="40" width="879.86" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="111.97316666666666" y="54" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">WSL / Linux 本地工作站 (Conda: qwen35_unsloth)</text>
+</g>
+<g class="subgraph" data-id="gpu_res" data-label="GPU / HF 离线缓存">
+  <rect x="40" y="273.8" width="227.337" height="127.80000000000001" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="40" y="273.8" width="227.337" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="52" y="287.8" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">GPU / HF 离线缓存</text>
+</g>
+<g class="subgraph" data-id="disk" data-label="本地磁盘 data/">
+  <rect x="408.45066666666673" y="273.8" width="581.386" height="127.80000000000001" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="408.45066666666673" y="273.8" width="581.386" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="420.45066666666673" y="287.8" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">本地磁盘 data/</text>
+</g>
+<polyline class="edge" data-from="cli" data-to="d_in" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="348.4291666666667,129.35000000000002 348.4291666666667,223.57500000000002 712.1111666666667,223.57500000000002 712.1111666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="cli" data-to="d_out" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="348.4291666666667,129.35000000000002 348.4291666666667,223.57500000000002 510.6336666666667,223.57500000000002 510.6336666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_ret" data-to="d_in" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="553.2411666666667,146.25 553.2411666666667,232.025 712.1111666666667,232.025 712.1111666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_ret" data-to="d_out" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="553.2411666666667,146.25 553.2411666666667,232.025 510.6336666666667,232.025 510.6336666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_llm" data-to="hf_cache" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="172.51616666666666,146.25 172.51616666666666,232.025 153.6685,232.025 153.6685,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_llm" data-to="d_out" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="172.51616666666666,146.25 172.51616666666666,232.025 510.6336666666667,232.025 510.6336666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_graph" data-to="d_ckpt" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="900.6211666666667,146.25 900.6211666666667,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="s_web" data-to="d_in" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="738.0461666666667,146.25 738.0461666666667,255.8 755.7584166666668,255.8 755.7584166666668,317.8" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="cli" data-label="Python CLI 与实验脚本" data-shape="rectangle">
+  <rect x="257.05916666666667" y="92.45" width="182.73999999999998" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="348.4291666666667" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">Python CLI 与实验脚本</text>
+</g>
+<g class="node" data-id="s_ret" data-label="path_retrieve_server
+0.0.0.0:8789" data-shape="rectangle">
+  <rect x="467.7991666666667" y="92.45" width="170.884" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="553.2411666666667" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="553.2411666666667" dy="-3.9000000000000012">path_retrieve_server</tspan><tspan x="553.2411666666667" dy="16.900000000000002">0.0.0.0:8789</tspan></text>
+</g>
+<g class="node" data-id="s_llm" data-label="llm_server
+0.0.0.0:8788" data-shape="rectangle">
+  <rect x="115.97316666666666" y="92.45" width="113.086" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="172.51616666666666" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="172.51616666666666" dy="-3.9000000000000012">llm_server</tspan><tspan x="172.51616666666666" dy="16.900000000000002">0.0.0.0:8788</tspan></text>
+</g>
+<g class="node" data-id="s_graph" data-label="graph_server
+127.0.0.1:8791" data-shape="rectangle">
+  <rect x="837.4091666666667" y="92.45" width="126.424" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="900.6211666666667" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="900.6211666666667" dy="-3.9000000000000012">graph_server</tspan><tspan x="900.6211666666667" dy="16.900000000000002">127.0.0.1:8791</tspan></text>
+</g>
+<g class="node" data-id="s_web" data-label="demo web server
+127.0.0.1" data-shape="rectangle">
+  <rect x="666.6831666666667" y="92.45" width="142.726" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="738.0461666666667" y="119.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="738.0461666666667" dy="-3.9000000000000012">demo web server</tspan><tspan x="738.0461666666667" dy="16.900000000000002">127.0.0.1</tspan></text>
+</g>
+<g class="node" data-id="hf_cache" data-label="~/.cache/huggingface/hub
+HF_HUB_OFFLINE=1" data-shape="cylinder">
+  <rect x="56" y="324.8" width="195.337" height="53.80000000000001" fill="#f9f9f9" stroke="none" />
+  <line x1="56" y1="324.8" x2="56" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="251.337" y1="324.8" x2="251.337" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="153.6685" cy="378.6" rx="97.6685" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="153.6685" cy="324.8" rx="97.6685" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="153.6685" y="351.70000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="153.6685" dy="-3.9000000000000012">~/.cache/huggingface/hub</tspan><tspan x="153.6685" dy="16.900000000000002">HF_HUB_OFFLINE=1</tspan></text>
+</g>
+<g class="node" data-id="d_in" data-label="data/input &amp; resources
+QA / 实体映射 / KG" data-shape="cylinder">
+  <rect x="624.8166666666667" y="324.8" width="174.589" height="53.80000000000001" fill="#f9f9f9" stroke="none" />
+  <line x1="624.8166666666667" y1="324.8" x2="624.8166666666667" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="799.4056666666668" y1="324.8" x2="799.4056666666668" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="712.1111666666667" cy="378.6" rx="87.2945" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="712.1111666666667" cy="324.8" rx="87.2945" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="712.1111666666667" y="351.70000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="712.1111666666667" dy="-3.9000000000000012">data/input &amp; resources</tspan><tspan x="712.1111666666667" dy="16.900000000000002">QA / 实体映射 / KG</tspan></text>
+</g>
+<g class="node" data-id="d_ckpt" data-label="data/ckpt
+TransferNet 权重" data-shape="cylinder">
+  <rect x="827.4056666666668" y="324.8" width="146.43099999999998" height="53.80000000000001" fill="#f9f9f9" stroke="none" />
+  <line x1="827.4056666666668" y1="324.8" x2="827.4056666666668" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="973.8366666666668" y1="324.8" x2="973.8366666666668" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="900.6211666666668" cy="378.6" rx="73.21549999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="900.6211666666668" cy="324.8" rx="73.21549999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="900.6211666666668" y="351.70000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="900.6211666666668" dy="-3.9000000000000012">data/ckpt</tspan><tspan x="900.6211666666668" dy="16.900000000000002">TransferNet 权重</tspan></text>
+</g>
+<g class="node" data-id="d_out" data-label="data/output/kgqa
+scores / adapter / eval" data-shape="cylinder">
+  <rect x="424.45066666666673" y="324.8" width="172.36599999999999" height="53.80000000000001" fill="#f9f9f9" stroke="none" />
+  <line x1="424.45066666666673" y1="324.8" x2="424.45066666666673" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="596.8166666666667" y1="324.8" x2="596.8166666666667" y2="378.6" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="510.6336666666667" cy="378.6" rx="86.18299999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="510.6336666666667" cy="324.8" rx="86.18299999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="510.6336666666667" y="351.70000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="510.6336666666667" dy="-3.9000000000000012">data/output/kgqa</tspan><tspan x="510.6336666666667" dy="16.900000000000002">scores / adapter / eval</tspan></text>
+</g>
+</svg>

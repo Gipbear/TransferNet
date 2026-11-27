@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "kind": "ch4_pfit_matrix",
+  "dataset": "webqsp",
+  "config_id": "rejection_blocks_beam40_v1",
+  "note": "WebQSP beam40 分段拒答（P2）。动机：beam20 训练集 2996 题里只有 38 题（1.27%）无 gold 尾匹配路径，主实验关拒答 ⇒ 拒答样本为 0；把候选池扩到 40 条再拆成 1–20 / 21–40 两块，后段路径能否供拒答监督需要实测。**仅用于第四章训练，不代表把 21–40 接进第五章推理。** 三组共用同一 beam40 池：A 只取第一块（自然拒答基线，2996 条，其中天然无命中 35 条）；B 每块一条样本（5739 条，第二块 2743 条里 911 条有 gold 尾匹配、1832 条无）；C 额外样本量与回答/拒答占比与 B 逐项对齐，但额外样本从第一块构造（有正例的块删掉正例当拒答 + 答案从前块重采样），用来区分「拒答监督本身有效」与「多出来的排名后段路径有效」。三组固定 8B/LoRA/seed17/20 条输入预算，训练步数一律以 A 的 2-epoch 预算为准（--max_steps 178），不因建集翻倍自动加量；train/val 按 --group_split 整题切分，同题两块不得跨集。评测统一用原始 beam20 测试集 N=1581。",
+  "experiments": [
+    {
+      "id": "A_自然拒答",
+      "group": "分段拒答",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "candidates/beam40_lambda02_eta1/train.jsonl",
+      "test_file": "candidates/beam20_lambda02_eta1/test.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--block_group",
+        "natural",
+        "--block_size",
+        "20"
+      ],
+      "train_args": [
+        "--group_split",
+        "--max_steps",
+        "178"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    },
+    {
+      "id": "B_排名分块",
+      "group": "分段拒答",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "candidates/beam40_lambda02_eta1/train.jsonl",
+      "test_file": "candidates/beam20_lambda02_eta1/test.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--block_group",
+        "blocks",
+        "--block_size",
+        "20"
+      ],
+      "train_args": [
+        "--group_split",
+        "--max_steps",
+        "178"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    },
+    {
+      "id": "C_合成拒答",
+      "group": "分段拒答",
+      "mode": "train",
+      "seeds": [
+        17
+      ],
+      "train_file": "candidates/beam40_lambda02_eta1/train.jsonl",
+      "test_file": "candidates/beam20_lambda02_eta1/test.jsonl",
+      "build_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name",
+        "--block_group",
+        "synthetic",
+        "--block_size",
+        "20"
+      ],
+      "train_args": [
+        "--group_split",
+        "--max_steps",
+        "178"
+      ],
+      "eval_args": [
+        "--format",
+        "v2",
+        "--path_format",
+        "chain",
+        "--entity_repr",
+        "name"
+      ]
+    }
+  ]
+}

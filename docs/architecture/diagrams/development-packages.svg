@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 901.3913916666666 928.4000000000001" width="901.3913916666666" height="928.4000000000001" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="entry" data-label="入口与实验编排层 (entry_and_spine)">
+  <rect x="138.91939166666654" y="40" width="722.472" height="144.9" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="138.91939166666654" y="40" width="722.472" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="150.91939166666654" y="54" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">入口与实验编排层 (entry_and_spine)</text>
+</g>
+<g class="subgraph" data-id="domain" data-label="领域能力层 (domain)">
+  <rect x="49.26327499999991" y="313.20000000000005" width="613.8377" height="275.6" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="49.26327499999991" y="313.20000000000005" width="613.8377" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="61.26327499999991" y="327.20000000000005" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">领域能力层 (domain)</text>
+</g>
+<g class="subgraph" data-id="infra" data-label="基础契约与基础设施层 (foundation_and_infra)">
+  <rect x="40" y="672.8000000000001" width="597.127" height="215.60000000000002" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="40" y="672.8000000000001" width="597.127" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="52" y="686.8000000000001" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">基础契约与基础设施层 (foundation_and_infra)</text>
+</g>
+<polyline class="edge" data-from="exp_ch3" data-to="ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="392.5623916666665,120.9 392.5623916666665,447.00000000000006 285.39447499999994,447.00000000000006 285.39447499999994,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="exp_ch3" data-to="pfit" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="subprocess" points="415.8560583333332,120.9 415.8560583333332,156.9 504.9462249999999,156.9 504.9462249999999,226.9 539.9462249999999,226.9 539.9462249999999,283.20000000000005 560.1315749999999,283.20000000000005 560.131575,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="exp_ch4" data-to="pfit" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="subprocess" points="775.5103916666666,120.9 775.5103916666666,226.9 689.9915833333331,226.9 689.9915833333331,283.20000000000005 589.1213749999998,283.20000000000005 589.121375,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="exp_ch5" data-to="agent" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="subprocess" points="224.80039166666654,120.9 224.80039166666654,144.9 302.03455833333317,144.9 302.03455833333317,226.9 213.0053333333331,226.9 213.0053333333331,295.20000000000005 151.00860833333326,295.20000000000005 151.00860833333326,357.20000000000005" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="kgqa_cli" data-to="ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="584.0363916666665,120.9 584.0363916666665,239.05 285.39447499999994,239.05 285.39447499999994,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="kgqa_cli" data-to="pfit" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="584.0363916666665,120.9 584.0363916666665,239.05 574.6264749999999,239.05 574.6264749999999,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="kgqa_cli" data-to="agent" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="584.0363916666665,120.9 584.0363916666665,239.05 188.3812749999999,239.05 188.3812749999999,357.20000000000005" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent" data-to="serving" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="188.3812749999999,411.00000000000006 188.3812749999999,447.00000000000006 309.83000000000004,447.00000000000006 309.83000000000004,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent" data-to="core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="188.3812749999999,411.00000000000006 188.3812749999999,447.00000000000006 267.3715,447.00000000000006 267.3715,818.6000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ret" data-to="backbone" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="285.39447499999994,536.8000000000001 285.39447499999994,626.8000000000001 133.917,626.8000000000001 133.917,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ret" data-to="core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="285.39447499999994,536.8000000000001 285.39447499999994,626.8000000000001 267.3715,626.8000000000001 267.3715,818.6000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pfit" data-to="serving" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="574.6264749999999,536.8000000000001 574.6264749999999,626.8000000000001 309.83000000000004,626.8000000000001 309.83000000000004,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pfit" data-to="core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="574.6264749999999,536.8000000000001 574.6264749999999,626.8000000000001 267.3715,626.8000000000001 267.3715,818.6000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ret" data-to="runtime" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="285.39447499999994,536.8000000000001 285.39447499999994,626.8000000000001 510.9765,626.8000000000001 510.9765,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="pfit" data-to="runtime" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="574.6264749999999,536.8000000000001 574.6264749999999,626.8000000000001 510.9765,626.8000000000001 510.9765,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent" data-to="runtime" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="188.3812749999999,411.00000000000006 188.3812749999999,447.00000000000006 510.9765,447.00000000000006 510.9765,716.8000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent" data-to="ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="188.3812749999999,411.00000000000006 188.3812749999999,447.00000000000006 285.39447499999994,447.00000000000006 285.39447499999994,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="agent" data-to="pfit" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="188.3812749999999,411.00000000000006 188.3812749999999,447.00000000000006 574.6264749999999,447.00000000000006 574.6264749999999,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="gscore" data-to="ret" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="429.5022749999999,411.00000000000006 429.5022749999999,447.00000000000006 285.39447499999994,447.00000000000006 285.39447499999994,483.00000000000006" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="backbone" data-to="core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="133.917,770.6000000000001 133.917,782.6000000000001 255.7665,782.6000000000001 255.7665,818.6000000000001" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="exp_ch3" data-to="pfit" data-label="subprocess">
+  <rect x="501.94622499999997" y="233.9" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="539.877225" y="249.05" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">subprocess</text>
+</g>
+<g class="edge-label" data-from="exp_ch4" data-to="pfit" data-label="subprocess">
+  <rect x="651.9915833333331" y="233.9" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="689.9225833333331" y="249.05" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">subprocess</text>
+</g>
+<g class="edge-label" data-from="exp_ch5" data-to="agent" data-label="subprocess">
+  <rect x="175.0053333333331" y="233.9" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="212.93633333333312" y="249.05" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">subprocess</text>
+</g>
+<g class="node" data-id="exp_ch3" data-label="experiments.ch3" data-shape="rectangle">
+  <rect x="322.6813916666665" y="84" width="139.762" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="392.5623916666665" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">experiments.ch3</text>
+</g>
+<g class="node" data-id="exp_ch4" data-label="experiments.ch4" data-shape="rectangle">
+  <rect x="705.6293916666666" y="84" width="139.762" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="775.5103916666666" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">experiments.ch4</text>
+</g>
+<g class="node" data-id="exp_ch5" data-label="experiments.ch5" data-shape="rectangle">
+  <rect x="154.91939166666654" y="84" width="139.762" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="224.80039166666654" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">experiments.ch5</text>
+</g>
+<g class="node" data-id="kgqa_cli" data-label="kgqa.*.cli / web / servers" data-shape="rectangle">
+  <rect x="490.44339166666657" y="84" width="187.186" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="584.0363916666665" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">kgqa.*.cli / web / servers</text>
+</g>
+<g class="node" data-id="ret" data-label="kgqa.retrieve
+路径检索与服务" data-shape="rectangle">
+  <rect x="212.54947499999992" y="483.00000000000006" width="145.69" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="285.39447499999994" y="509.90000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="285.39447499999994" dy="-3.9000000000000012">kgqa.retrieve</tspan><tspan x="285.39447499999994" dy="16.900000000000002">路径检索与服务</tspan></text>
+</g>
+<g class="node" data-id="pfit" data-label="kgqa.pfit
+路径构造与 SFT" data-shape="rectangle">
+  <rect x="502.15197499999994" y="483.00000000000006" width="144.94899999999998" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="574.6264749999999" y="509.90000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="574.6264749999999" dy="-3.9000000000000012">kgqa.pfit</tspan><tspan x="574.6264749999999" dy="16.900000000000002">路径构造与 SFT</tspan></text>
+</g>
+<g class="node" data-id="agent" data-label="kgqa.agent
+Checked-Batch 与三路工作流" data-shape="rectangle">
+  <rect x="76.26327499999991" y="357.20000000000005" width="224.236" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="188.3812749999999" y="384.1" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="188.3812749999999" dy="-3.9000000000000012">kgqa.agent</tspan><tspan x="188.3812749999999" dy="16.900000000000002">Checked-Batch 与三路工作流</tspan></text>
+</g>
+<g class="node" data-id="gscore" data-label="kgqa.serving.graph_score
+子图在线重算" data-shape="rectangle">
+  <rect x="328.4992749999999" y="357.20000000000005" width="202.00599999999997" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="429.5022749999999" y="384.1" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="429.5022749999999" dy="-3.9000000000000012">kgqa.serving.graph_score</tspan><tspan x="429.5022749999999" dy="16.900000000000002">子图在线重算</tspan></text>
+</g>
+<g class="node" data-id="core" data-label="kgqa.core
+契约与指标" data-shape="rectangle">
+  <rect x="209.34650000000002" y="818.6000000000001" width="116.05" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="267.3715" y="845.5000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="267.3715" dy="-3.9000000000000012">kgqa.core</tspan><tspan x="267.3715" dy="16.900000000000002">契约与指标</tspan></text>
+</g>
+<g class="node" data-id="backbone" data-label="kgqa.backbone
+骨干打分产出" data-shape="rectangle">
+  <rect x="67" y="716.8000000000001" width="133.834" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="133.917" y="743.7" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="133.917" dy="-3.9000000000000012">kgqa.backbone</tspan><tspan x="133.917" dy="16.900000000000002">骨干打分产出</tspan></text>
+</g>
+<g class="node" data-id="serving" data-label="kgqa.serving.llm
+LLM 引擎与客户端" data-shape="rectangle">
+  <rect x="228.83400000000003" y="716.8000000000001" width="161.992" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="309.83000000000004" y="743.7" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="309.83000000000004" dy="-3.9000000000000012">kgqa.serving.llm</tspan><tspan x="309.83000000000004" dy="16.900000000000002">LLM 引擎与客户端</tspan></text>
+</g>
+<g class="node" data-id="runtime" data-label="kgqa.runtime / experiments" data-shape="rectangle">
+  <rect x="411.826" y="716.8000000000001" width="198.30099999999996" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="510.9765" y="735.2500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">kgqa.runtime / experiments</text>
+</g>
+</svg>

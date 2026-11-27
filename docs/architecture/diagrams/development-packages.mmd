@@ -1,0 +1,39 @@
+flowchart TB
+  subgraph entry["入口与实验编排层 (entry_and_spine)"]
+    exp_ch3["experiments.ch3"]
+    exp_ch4["experiments.ch4"]
+    exp_ch5["experiments.ch5"]
+    kgqa_cli["kgqa.*.cli / web / servers"]
+  end
+  subgraph domain["领域能力层 (domain)"]
+    ret["kgqa.retrieve<br/>路径检索与服务"]
+    pfit["kgqa.pfit<br/>路径构造与 SFT"]
+    agent["kgqa.agent<br/>Checked-Batch 与三路工作流"]
+    gscore["kgqa.serving.graph_score<br/>子图在线重算"]
+  end
+  subgraph infra["基础契约与基础设施层 (foundation_and_infra)"]
+    core["kgqa.core<br/>契约与指标"]
+    backbone["kgqa.backbone<br/>骨干打分产出"]
+    serving["kgqa.serving.llm<br/>LLM 引擎与客户端"]
+    runtime["kgqa.runtime / experiments"]
+  end
+  exp_ch3 --> ret
+  exp_ch3 -.->|subprocess| pfit
+  exp_ch4 -.->|subprocess| pfit
+  exp_ch5 -.->|subprocess| agent
+  kgqa_cli --> ret
+  kgqa_cli --> pfit
+  kgqa_cli --> agent
+  agent --> ret
+  agent --> pfit
+  agent --> serving
+  agent --> core
+  gscore --> ret
+  ret --> backbone
+  ret --> core
+  pfit --> serving
+  pfit --> core
+  backbone --> core
+  ret --> runtime
+  pfit --> runtime
+  agent --> runtime

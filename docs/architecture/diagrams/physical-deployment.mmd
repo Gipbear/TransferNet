@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph host["WSL / Linux 本地工作站 (Conda: qwen35_unsloth)"]
+    cli["Python CLI 与实验脚本"]
+    s_ret["path_retrieve_server<br/>0.0.0.0:8789"]
+    s_llm["llm_server<br/>0.0.0.0:8788"]
+    s_graph["graph_server<br/>127.0.0.1:8791"]
+    s_web["demo web server<br/>127.0.0.1"]
+  end
+  subgraph gpu_res["GPU / HF 离线缓存"]
+    hf_cache[("~/.cache/huggingface/hub<br/>HF_HUB_OFFLINE=1")]
+  end
+  subgraph disk["本地磁盘 data/"]
+    d_in[("data/input & resources<br/>QA / 实体映射 / KG")]
+    d_ckpt[("data/ckpt<br/>TransferNet 权重")]
+    d_out[("data/output/kgqa<br/>scores / adapter / eval")]
+  end
+  cli --> d_in
+  cli --> d_out
+  s_ret --> d_in
+  s_ret --> d_out
+  s_llm --> hf_cache
+  s_llm --> d_out
+  s_graph --> d_ckpt
+  s_web --> d_in

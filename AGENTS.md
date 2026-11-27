@@ -4,7 +4,7 @@ TransferNet(EMNLP 2021)多跳 KGQA 实现,扩展为三章实验:
 
 - **Ch3**: TransferNet + MMR 多样性 beam search 检索推理路径
 - **Ch4**: 用 TransferNet 推理路径对 LLaMA 3.1 8B 做 QLoRA SFT(现役 `kgqa/pfit/`,迁自 `llm_infer/`;legacy 原实现完成迁移与 parity 对拍后已删除,见 git 历史)
-- **Ch5**: `kgqa/agent/` — checked-batch(PV-GAC)推理流水线(分批答题 + LLM reject 检查,首批 loose、后续批 strict);`oh_my_agent/` 只读保留作 WebQSP parity 与论文复现凭证
+- **Ch5**: `kgqa/agent/` — checked-batch(PV-GAC)推理流水线(分批答题 + LLM reject 检查,首批 loose、后续批 strict;原 `oh_my_agent/` 完成迁移与 parity 对拍后已移除,见 git 历史)
 
 ## 环境与语言
 
@@ -66,10 +66,6 @@ TransferNet(EMNLP 2021)多跳 KGQA 实现,扩展为三章实验:
 
 - 每次开口（无论提问、汇报、总结）都以「报告大王！」开头。
 - 每次任务完成后必须给总结：常规任务简要总结，特别重要的任务详细总结。
-
-## 协作约束
-
-- 不使用 Codex subagent 或其他子代理;所有分析、实现、测试、评审与验证均由当前主代理直接完成。
 
 ## 常用命令
 
@@ -166,7 +162,7 @@ python -m kgqa.agent.cli.eval_checked_batch \
 ## 代码边界
 
 - `kgqa/` 是当前统一框架;`retrieve/`、`pfit/`、`agent/`、`serving/` 和 `experiments/` 分别承担检索、路径监督微调、checked-batch、服务和实验编排。
-- `oh_my_agent/` 是只读 legacy/parity 参考(WebQSP checked-batch 原实现);新功能和新实验不要写入该目录。
+- `oh_my_agent/` 原作为只读 legacy/parity 参考，完成等价验证后已移除(见 git 历史)。
 - 具体模块关系、模型实现和数据集差异以源代码、测试及 `experiments/README.md` 为准,不要把实现细节复制到本文件。
 
 ## 分析归档
@@ -212,3 +208,7 @@ type 精确选词,不混用:`feat` 全新功能或文件 / `fix` 修 bug / `refa
 - 不跳过 hook(`--no-verify`);hook 报错时定位根因修复。
 - 不提交含密钥的文件(`.env`、凭据 JSON 等),发现时主动告知用户。
 - 不对 `main` / `master` 执行 force push。
+
+## 架构文档
+
+- 全仓 4+1 架构概览与模块依赖边界见 [`docs/architecture/README.md`](docs/architecture/README.md) 与 [`docs/architecture/development.md`](docs/architecture/development.md)。

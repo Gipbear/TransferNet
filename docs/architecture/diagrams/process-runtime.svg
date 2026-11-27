@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 953.2985833333332 726.2" width="953.2985833333332" height="726.2" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="drivers" data-label="实验批处理与 Web 进程">
+  <rect x="134.72508333333332" y="40" width="492.91099999999994" height="250.1" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="134.72508333333332" y="40" width="492.91099999999994" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="146.72508333333332" y="54" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">实验批处理与 Web 进程</text>
+</g>
+<g class="subgraph" data-id="servers" data-label="常驻 HTTP 服务">
+  <rect x="40" y="418.40000000000003" width="613.249" height="96.9" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="40" y="418.40000000000003" width="613.249" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="52" y="432.40000000000003" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">常驻 HTTP 服务</text>
+</g>
+<g class="subgraph" data-id="ext" data-label="外部服务 / GPU">
+  <rect x="416.3865833333333" y="575.3" width="496.9119999999999" height="110.9" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="416.3865833333333" y="575.3" width="496.9119999999999" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="428.3865833333333" y="589.3" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">外部服务 / GPU</text>
+</g>
+<polyline class="edge" data-from="eval_cli" data-to="ret_srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="399.45525,274.1 399.4552499999999,320.1 251.40541666666664,320.1 251.40541666666664,400.40000000000003 198.08066666666667,400.40000000000003 198.08066666666667,462.40000000000003" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="eval_cli" data-to="llm_srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="441.8914166666666,274.1 441.8914166666666,332.1 371.0775,332.1 371.0775,462.40000000000003" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="eval_cli" data-to="graph_srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="484.3275833333333,274.1 484.3275833333333,332.1 555.1415,332.1 555.1415,462.40000000000003" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="eval_cli" data-to="qlever" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="HTTPS" points="526.7637499999998,274.1 526.7637499999998,320.1 681.1206666666667,320.1 681.1206666666667,557.3 664.4720833333333,557.3 664.4720833333331,619.3" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="eval_cli" data-to="sf" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="HTTPS" points="569.1999166666666,274.1 569.1999166666666,308.1 828.3587499999999,308.1 828.3587499999999,557.3 830.7520833333333,557.3 830.7520833333331,619.3" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="demo" data-to="ret_srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="239.8720833333333,274.1 239.8720833333333,332.1 136.09366666666668,332.1 136.09366666666668,400.40000000000003 127.04033333333336,400.40000000000003 127.04033333333334,462.40000000000003" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="llm_srv" data-to="gpu" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="371.0775,499.30000000000007 371.0775,559.3 498.5625833333333,559.3 498.5625833333333,619.3" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="graph_srv" data-to="gpu" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="555.1415,499.30000000000007 555.1415,559.3 498.5625833333333,559.3 498.5625833333333,619.3" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="exp" data-to="eval_cli" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="subprocess" points="484.3275833333333,120.9 484.3275833333333,237.2" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="eval_cli" data-to="ret_srv" data-label="HTTP">
+  <rect x="227.90541666666667" y="339.1" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="250.98641666666666" y="354.25" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="edge-label" data-from="eval_cli" data-to="llm_srv" data-label="HTTP">
+  <rect x="347.5775" y="339.1" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="370.6585" y="354.25" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="edge-label" data-from="eval_cli" data-to="graph_srv" data-label="HTTP">
+  <rect x="531.6415" y="339.1" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="554.7225" y="354.25" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="edge-label" data-from="eval_cli" data-to="qlever" data-label="HTTPS">
+  <rect x="654.1206666666667" y="339.1" width="53.29" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="680.7656666666667" y="354.25" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTPS</text>
+</g>
+<g class="edge-label" data-from="eval_cli" data-to="sf" data-label="HTTPS">
+  <rect x="801.3587499999999" y="496" width="53.29" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="828.0037499999999" y="511.15" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTPS</text>
+</g>
+<g class="edge-label" data-from="demo" data-to="ret_srv" data-label="HTTP">
+  <rect x="112.59366666666666" y="339.1" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="135.67466666666667" y="354.25" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="edge-label" data-from="exp" data-to="eval_cli" data-label="subprocess">
+  <rect x="446.3275833333333" y="163.9" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="484.25858333333326" y="179.05" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">subprocess</text>
+</g>
+<g class="node" data-id="exp" data-label="experiments.ch3 / ch4 / ch5" data-shape="rectangle">
+  <rect x="384.0655833333333" y="84" width="200.524" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="484.3275833333333" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">experiments.ch3 / ch4 / ch5</text>
+</g>
+<g class="node" data-id="eval_cli" data-label="eval_checked_batch / run_workflow" data-shape="rectangle">
+  <rect x="357.0190833333333" y="237.2" width="254.61699999999996" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="484.3275833333333" y="255.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">eval_checked_batch / run_workflow</text>
+</g>
+<g class="node" data-id="demo" data-label="kgqa.agent.web.server" data-shape="rectangle">
+  <rect x="150.72508333333332" y="237.2" width="178.29399999999998" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="239.8720833333333" y="255.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">kgqa.agent.web.server</text>
+</g>
+<g class="node" data-id="ret_srv" data-label="path_retrieve_server (:8789)" data-shape="rectangle">
+  <rect x="56" y="462.40000000000003" width="213.12099999999998" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="162.5605" y="480.85" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">path_retrieve_server (:8789)</text>
+</g>
+<g class="node" data-id="llm_srv" data-label="llm_server (:8788)" data-shape="rectangle">
+  <rect x="297.121" y="462.40000000000003" width="147.913" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="371.0775" y="480.85" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">llm_server (:8788)</text>
+</g>
+<g class="node" data-id="graph_srv" data-label="graph_server (:8791)" data-shape="rectangle">
+  <rect x="473.034" y="462.40000000000003" width="164.21499999999997" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="555.1415" y="480.85" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">graph_server (:8791)</text>
+</g>
+<g class="node" data-id="qlever" data-label="QLever SPARQL" data-shape="cylinder">
+  <rect x="592.7385833333333" y="626.3" width="143.46699999999998" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="592.7385833333333" y1="626.3" x2="592.7385833333333" y2="663.1999999999999" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="736.2055833333333" y1="626.3" x2="736.2055833333333" y2="663.1999999999999" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="664.4720833333333" cy="663.1999999999999" rx="71.73349999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="664.4720833333333" cy="626.3" rx="71.73349999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="664.4720833333333" y="644.75" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">QLever SPARQL</text>
+</g>
+<g class="node" data-id="sf" data-label="SiliconFlow API" data-shape="rectangle">
+  <rect x="764.2055833333333" y="619.3" width="133.09299999999996" height="36.900000000000006" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="830.7520833333333" y="637.75" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">SiliconFlow API</text>
+</g>
+<g class="node" data-id="gpu" data-label="本地 GPU 显存" data-shape="cylinder">
+  <rect x="432.3865833333333" y="626.3" width="132.352" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="432.3865833333333" y1="626.3" x2="432.3865833333333" y2="663.1999999999999" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="564.7385833333333" y1="626.3" x2="564.7385833333333" y2="663.1999999999999" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="498.5625833333333" cy="663.1999999999999" rx="66.176" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="498.5625833333333" cy="626.3" rx="66.176" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="498.5625833333333" y="644.75" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">本地 GPU 显存</text>
+</g>
+</svg>

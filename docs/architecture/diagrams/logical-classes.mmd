@@ -1,0 +1,55 @@
+classDiagram
+  class QASample {
+    +question
+    +topic_ids
+    +gold_ids
+    +sample_index
+  }
+  class ScoreBundle {
+    +meta
+    +samples
+  }
+  class RetrieveResult {
+    +question
+    +topics
+    +paths
+    +prediction
+  }
+  class DatasetAdapter {
+    <<abstract>>
+    +name
+    +max_hop
+    +load_qa()
+    +kg_edge_source()
+    +load_scores()
+    +metric_spec()
+  }
+  class BundleRetriever {
+    +adapter
+    +bundle
+    +from_cache()
+    +from_producer()
+    +retrieve()
+    +retrieve_all()
+  }
+  class WebQSPAdapter
+  class MetaQAAdapter
+  class CWQAdapter
+  class PfitBuildConfig
+  class PfitEvalConfig
+  class CheckedBatchConfig
+  class CheckedBatchAgent {
+    +run()
+  }
+  class MasterQAWorkflow {
+    +answer()
+  }
+  class WorkflowConfig
+  DatasetAdapter <|-- WebQSPAdapter
+  DatasetAdapter <|-- MetaQAAdapter
+  DatasetAdapter <|-- CWQAdapter
+  BundleRetriever --> DatasetAdapter : adapter
+  BundleRetriever --> ScoreBundle : bundle
+  BundleRetriever ..> RetrieveResult : returns
+  CheckedBatchAgent ..> CheckedBatchConfig : uses
+  MasterQAWorkflow --> WorkflowConfig : config

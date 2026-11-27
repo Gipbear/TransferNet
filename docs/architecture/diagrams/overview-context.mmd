@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph callers["调用入口与用户"]
+    direction LR
+    user(["研究者 / CLI"]) --> exp["实验编排<br/>experiments.ch3 / ch4 / ch5"]
+    demo(["浏览器用户"]) --> web["展示与回放页<br/>kgqa.agent.web"]
+  end
+  subgraph core_sys["KGQA 核心流水线与常驻服务"]
+    direction LR
+    cli["核心流水线<br/>kgqa.retrieve / pfit / agent"] -->|HTTP| srv["常驻服务<br/>path_retrieve / llm / graph"]
+  end
+  subgraph storage["本地磁盘与外部依赖"]
+    direction LR
+    d_local[("本地数据集与产物<br/>data/input, output, ckpt")]
+    hf[("本地 HuggingFace 缓存")]
+    ext["外部服务<br/>QLever / SiliconFlow"]
+  end
+  callers -.->|subprocess| core_sys
+  web -->|HTTP| srv
+  cli -->|读写| d_local
+  srv -->|读写| hf
+  cli -.->|HTTPS| ext

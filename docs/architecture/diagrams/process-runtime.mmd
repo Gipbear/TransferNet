@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph drivers["实验批处理与 Web 进程"]
+    exp["experiments.ch3 / ch4 / ch5"]
+    eval_cli["eval_checked_batch / run_workflow"]
+    demo["kgqa.agent.web.server"]
+  end
+  subgraph servers["常驻 HTTP 服务"]
+    ret_srv["path_retrieve_server (:8789)"]
+    llm_srv["llm_server (:8788)"]
+    graph_srv["graph_server (:8791)"]
+  end
+  subgraph ext["外部服务 / GPU"]
+    qlever[("QLever SPARQL")]
+    sf["SiliconFlow API"]
+    gpu[("本地 GPU 显存")]
+  end
+  exp -.->|subprocess| eval_cli
+  eval_cli -->|HTTP| ret_srv
+  eval_cli -->|HTTP| llm_srv
+  eval_cli -->|HTTP| graph_srv
+  eval_cli -.->|HTTPS| qlever
+  eval_cli -.->|HTTPS| sf
+  demo -->|HTTP| ret_srv
+  llm_srv --> gpu
+  graph_srv --> gpu

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 999.4199999999998 733.8" width="999.4199999999998" height="733.8" style="background:#FFFFFF">
+<style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="#47474a" stroke="#47474a" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="callers" data-label="调用入口与用户">
+  <rect x="74" y="40" width="713.717" height="113.80000000000001" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="74" y="40" width="713.717" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="86" y="54" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">调用入口与用户</text>
+</g>
+<g class="subgraph" data-id="core_sys" data-label="KGQA 核心流水线与常驻服务">
+  <rect x="83.00000000000006" y="270.1" width="542.016" height="146.7166666666667" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="83.00000000000006" y="270.1" width="542.016" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="95.00000000000006" y="284.1" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">KGQA 核心流水线与常驻服务</text>
+</g>
+<g class="subgraph" data-id="storage" data-label="本地磁盘与外部依赖">
+  <rect x="741.7159999999999" y="421.3" width="217.70399999999998" height="272.5" rx="0" ry="0" fill="#FFFFFF" stroke="#d4d4d4" stroke-width="1" />
+  <rect x="741.7159999999999" y="421.3" width="217.70399999999998" height="28" rx="0" ry="0" fill="#f4f4f4" stroke="#d4d4d4" stroke-width="1" />
+  <text x="753.7159999999999" y="435.3" font-size="12" font-weight="600" fill="#52525B" dy="4.199999999999999">本地磁盘与外部依赖</text>
+</g>
+<polyline class="edge" data-from="callers" data-to="core_sys" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="subprocess" points="74,153.8 74,246.10000000000002 83.00000000000006,246.10000000000002 83.00000000000006,270.1" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="web" data-to="srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="771.7170000000001,110.9 787.717,110.9 797.7169999999999,110.9 797.7169999999999,258.1 73.00000000000006,258.1 73.00000000000006,330 83.00000000000006,330 384.348,330 384.348,332.03333333333336 420.348,332.03333333333336" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="cli" data-to="d_local" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="读写" points="286.18600000000004,373.9166666666667 298.18600000000004,373.9166666666667 298.18600000000004,377.90000000000003 625.0160000000001,377.90000000000003 686.306,377.90000000000003 686.306,499.2000000000001 741.7159999999999,499.20000000000005 757.7159999999999,499.20000000000005" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="srv" data-to="hf" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="读写" points="609.0160000000001,341 625.0160000000001,341 731.7159999999999,341 731.7159999999999,578.5500000000002 741.7159999999999,578.55 757.7159999999999,578.55" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="cli" data-to="ext" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="HTTPS" points="286.18600000000004,387.3666666666667 298.18600000000004,387.3666666666667 298.18600000000004,391.125 625.0160000000001,391.125 635.0159999999998,391.125 635.0159999999998,650.9000000000001 741.7159999999999,650.9000000000001 757.7159999999999,650.9000000000001" fill="none" stroke="#939395" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="user" data-to="exp" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="205.30899999999997,110.9 253.30899999999997,110.9" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="demo" data-to="web" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="589.883,110.9 637.883,110.9" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="cli" data-to="srv" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP" points="286.18600000000004,360.4666666666667 298.18600000000004,360.4666666666667 298.18600000000004,352 384.348,352 384.348,349.9666666666667 420.348,349.9666666666667" fill="none" stroke="#939395" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="callers" data-to="core_sys" data-label="subprocess">
+  <rect x="36.00000000000001" y="196.8" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="73.93100000000001" y="211.95000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">subprocess</text>
+</g>
+<g class="edge-label" data-from="web" data-to="srv" data-label="HTTP">
+  <rect x="774.2169999999999" y="220.8" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="797.2979999999999" y="235.95000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="edge-label" data-from="cli" data-to="d_local" data-label="读写">
+  <rect x="665.306" y="461.9000000000001" width="41.41" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="686.0110000000001" y="477.05000000000007" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">读写</text>
+</g>
+<g class="edge-label" data-from="srv" data-to="hf" data-label="读写">
+  <rect x="710.7159999999999" y="348" width="41.41" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="731.4209999999999" y="363.15" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">读写</text>
+</g>
+<g class="edge-label" data-from="cli" data-to="ext" data-label="HTTPS">
+  <rect x="608.0159999999998" y="613.6000000000001" width="53.29" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="634.6609999999998" y="628.7500000000001" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTPS</text>
+</g>
+<g class="edge-label" data-from="cli" data-to="srv" data-label="HTTP">
+  <rect x="330.18600000000004" y="336.00000000000006" width="46.162" height="30.3" rx="2" ry="2" fill="#FFFFFF" stroke="#e5e5e5" stroke-width="1" />
+  <text x="353.26700000000005" y="351.15000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="#52525B" dy="3.8499999999999996">HTTP</text>
+</g>
+<g class="node" data-id="user" data-label="研究者 / CLI" data-shape="stadium">
+  <rect x="90" y="92.45" width="115.30899999999998" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="147.65449999999998" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">研究者 / CLI</text>
+</g>
+<g class="node" data-id="exp" data-label="实验编排
+experiments.ch3 / ch4 / ch5" data-shape="rectangle">
+  <rect x="253.30899999999997" y="84" width="200.524" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="353.57099999999997" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="353.57099999999997" dy="-3.9000000000000012">实验编排</tspan><tspan x="353.57099999999997" dy="16.900000000000002">experiments.ch3 / ch4 / ch5</tspan></text>
+</g>
+<g class="node" data-id="demo" data-label="浏览器用户" data-shape="stadium">
+  <rect x="473.83299999999997" y="92.45" width="116.05" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="531.858" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">浏览器用户</text>
+</g>
+<g class="node" data-id="web" data-label="展示与回放页
+kgqa.agent.web" data-shape="rectangle">
+  <rect x="637.883" y="84" width="133.834" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="704.8000000000001" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="704.8000000000001" dy="-3.9000000000000012">展示与回放页</tspan><tspan x="704.8000000000001" dy="16.900000000000002">kgqa.agent.web</tspan></text>
+</g>
+<g class="node" data-id="cli" data-label="核心流水线
+kgqa.retrieve / pfit / agent" data-shape="rectangle">
+  <rect x="99.00000000000006" y="347.0166666666667" width="187.18599999999998" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="192.59300000000005" y="373.9166666666667" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="192.59300000000005" dy="-3.9000000000000012">核心流水线</tspan><tspan x="192.59300000000005" dy="16.900000000000002">kgqa.retrieve / pfit / agent</tspan></text>
+</g>
+<g class="node" data-id="srv" data-label="常驻服务
+path_retrieve / llm / graph" data-shape="rectangle">
+  <rect x="420.348" y="314.1" width="188.668" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="514.682" y="341" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="514.682" dy="-3.9000000000000012">常驻服务</tspan><tspan x="514.682" dy="16.900000000000002">path_retrieve / llm / graph</tspan></text>
+</g>
+<g class="node" data-id="d_local" data-label="本地数据集与产物
+data/input, output, ckpt" data-shape="cylinder">
+  <rect x="757.7159999999999" y="472.3" width="170.14299999999997" height="53.80000000000001" fill="#f9f9f9" stroke="none" />
+  <line x1="757.7159999999999" y1="472.3" x2="757.7159999999999" y2="526.1" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="927.8589999999999" y1="472.3" x2="927.8589999999999" y2="526.1" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="842.7874999999999" cy="526.1" rx="85.07149999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="842.7874999999999" cy="472.3" rx="85.07149999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="842.7874999999999" y="499.20000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="842.7874999999999" dy="-3.9000000000000012">本地数据集与产物</tspan><tspan x="842.7874999999999" dy="16.900000000000002">data/input, output, ckpt</tspan></text>
+</g>
+<g class="node" data-id="hf" data-label="本地 HuggingFace 缓存" data-shape="cylinder">
+  <rect x="757.7159999999999" y="560.1" width="185.70399999999998" height="36.900000000000006" fill="#f9f9f9" stroke="none" />
+  <line x1="757.7159999999999" y1="560.1" x2="757.7159999999999" y2="597" stroke="#d4d4d4" stroke-width="0.75" />
+  <line x1="943.4199999999998" y1="560.1" x2="943.4199999999998" y2="597" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="850.5679999999999" cy="597" rx="92.85199999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <ellipse cx="850.5679999999999" cy="560.1" rx="92.85199999999999" ry="7" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="850.5679999999999" y="578.5500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A" dy="4.55">本地 HuggingFace 缓存</text>
+</g>
+<g class="node" data-id="ext" data-label="外部服务
+QLever / SiliconFlow" data-shape="rectangle">
+  <rect x="757.7159999999999" y="624" width="164.21499999999997" height="53.800000000000004" rx="0" ry="0" fill="#f9f9f9" stroke="#d4d4d4" stroke-width="0.75" />
+  <text x="839.8234999999999" y="650.9" text-anchor="middle" font-size="13" font-weight="500" fill="#27272A"><tspan x="839.8234999999999" dy="-3.9000000000000012">外部服务</tspan><tspan x="839.8234999999999" dy="16.900000000000002">QLever / SiliconFlow</tspan></text>
+</g>
+</svg>
